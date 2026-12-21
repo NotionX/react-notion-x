@@ -1,4 +1,4 @@
-import { type Block, type CalloutBlock, type PageBlock } from 'notion-types'
+import type { Block, CalloutBlock, PageBlock } from 'notion-types'
 import {
   getBlockIcon,
   getBlockTitle,
@@ -69,6 +69,7 @@ export function PageIconImpl({
     } else if (!icon) {
       if (!hideDefaultIcon) {
         isImage = true
+
         content = (
           <DefaultPageIcon
             className={cs(className, 'notion-page-icon')}
@@ -78,6 +79,7 @@ export function PageIconImpl({
       }
     } else {
       isImage = false
+
       content = (
         <span
           className={cs(className, 'notion-page-icon')}

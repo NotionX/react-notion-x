@@ -60,6 +60,7 @@ const pageCoverStyleCache: Record<string, object> = {}
 
 export function Block(props: BlockProps) {
   const ctx = useNotionContext()
+
   const {
     components,
     fullPage,
@@ -136,6 +137,7 @@ export function Block(props: BlockProps) {
           const coverPosition = (1 - (page_cover_position || 0.5)) * 100
           const pageCoverObjectPosition = `center ${coverPosition}%`
           let pageCoverStyle = pageCoverStyleCache[pageCoverObjectPosition]
+
           if (!pageCoverStyle) {
             pageCoverStyle = pageCoverStyleCache[pageCoverObjectPosition] = {
               objectPosition: pageCoverObjectPosition
@@ -152,6 +154,7 @@ export function Block(props: BlockProps) {
 
           const hasToc =
             showTableOfContents && toc.length >= minTableOfContentsItems
+
           const hasAside = !!((hasToc || pageAside) && !page_full_width)
           const hasPageCover = !!(pageCover || page_cover)
 
@@ -319,6 +322,7 @@ export function Block(props: BlockProps) {
 
       const blockColor = block.format?.block_color
       const id = uuidToId(block.id)
+
       const title =
         getTextContent(block.properties.title) || `Notion Header ${id}`
 
@@ -373,6 +377,7 @@ export function Block(props: BlockProps) {
           </span>
         </span>
       )
+
       let headerBlock = null
 
       //page title takes the h1 so all header blocks are greater
@@ -468,8 +473,10 @@ export function Block(props: BlockProps) {
         )
 
       let output: React.ReactNode | null = null
+
       const isTopLevel =
         block.type !== getBlockValue(recordMap.block[block.parent_id])?.type
+
       const start = getListNumber(block.id, recordMap.block)
 
       if (block.content) {
@@ -490,6 +497,7 @@ export function Block(props: BlockProps) {
           )
         } else {
           const nestingLevel = getListNestingLevel(block.id, recordMap.block)
+
           output = (
             <>
               {listItem}
@@ -542,6 +550,7 @@ export function Block(props: BlockProps) {
 
     case 'drive': {
       const properties = block.format?.drive_properties
+
       if (!properties) {
         //check if this drive actually needs to be embeded ex. google sheets.
         if (block.format?.display_source) {
@@ -583,12 +592,14 @@ export function Block(props: BlockProps) {
       const spacerWidth = `min(32px, 4vw)`
       const ratio = block.format?.column_ratio || 0.5
       const parent = getBlockValue(recordMap.block[block.parent_id])
+
       const columns =
         parent?.content?.length || Math.max(2, Math.ceil(1.0 / ratio))
 
       const width = `calc((100% - (${
         columns - 1
       } * ${spacerWidth})) * ${ratio})`
+
       const style = { width }
 
       return (
@@ -658,6 +669,7 @@ export function Block(props: BlockProps) {
       if (!link || !link[0]?.[0]) return null
 
       let title = getTextContent(block.properties.title)
+
       if (!title) {
         title = getTextContent(link)
       }
@@ -829,6 +841,7 @@ export function Block(props: BlockProps) {
     case 'alias': {
       const blockPointerId = block?.format?.alias_pointer?.id
       const linkedBlock = getBlockValue(recordMap.block[blockPointerId])
+
       if (!linkedBlock) {
         console.log('"alias" missing block', blockPointerId)
         return null
@@ -855,6 +868,7 @@ export function Block(props: BlockProps) {
       const tableBlock = getBlockValue(
         recordMap.block[block.parent_id]
       ) as types.TableBlock
+
       if (!tableBlock) {
         return null
       }
@@ -912,6 +926,7 @@ export function Block(props: BlockProps) {
 
     case 'tab': {
       const { children: _tabChildren, ...tabBlockProps } = props
+
       return (
         <TabBlock
           {...tabBlockProps}

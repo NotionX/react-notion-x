@@ -88,6 +88,7 @@ export function Button({
   if (!automation) {
     // Fallback to title if no automation found
     const buttonText = title ? getTextContent(title) : 'Button'
+
     return (
       <div className={cs('notion-button-block', blockId)}>
         <button
@@ -123,6 +124,7 @@ export function Button({
   const executeAction = async () => {
     // Get the first action
     const firstActionId = automation.action_ids?.[0]
+
     if (!firstActionId) {
       console.warn('No actions defined for automation:', automationId)
       return
@@ -131,6 +133,7 @@ export function Button({
     const actionData = getBlockValue(
       (recordMap as any).automation_action?.[firstActionId]
     ) as AutomationActionValue | undefined
+
     if (!actionData) {
       console.warn('No action data found for ID:', firstActionId)
       return
@@ -141,16 +144,19 @@ export function Button({
       case 'open_page': {
         // Handle open_page action
         const target = actionData.config?.target
+
         if (target?.type === 'url' && target.url) {
           // Open URL in new tab
           window.open(target.url, '_blank', 'noopener,noreferrer')
         } else if (target?.type === 'page' && target.pageId) {
           // Navigate to Notion page using mapPageUrl
           const pageUrl = mapPageUrl(target.pageId)
+
           if (pageUrl) {
             window.location.href = pageUrl
           }
         }
+
         break
       }
 
@@ -158,6 +164,7 @@ export function Button({
       case 'http_request': {
         // Handle webhook action - requires custom webhook proxy
         const webhookUrl = actionData.config?.url?.trim()
+
         if (webhookUrl) {
           try {
             // Try to use webhook proxy if available
@@ -168,6 +175,7 @@ export function Button({
                   return b && 'type' in b && b.type === 'page'
                 }
               )
+
               const pageBlock = pageBlockId
                 ? (recordMap.block[pageBlockId]?.value as any)
                 : null
@@ -232,6 +240,7 @@ export function Button({
                       title: pageBlock.properties?.title
                         ? pageBlock.properties.title.map((t: any) => {
                             const text = typeof t === 'string' ? t : t[0] || ''
+
                             return {
                               type: 'text',
                               text: { content: text, link: null },
@@ -260,6 +269,7 @@ export function Button({
               const headers: Record<string, string> = {
                 'Content-Type': 'application/json'
               }
+
               if (actionData.config?.customHeaders) {
                 for (const header of actionData.config.customHeaders) {
                   headers[header.key] = header.value
@@ -299,6 +309,7 @@ export function Button({
             console.error('Error sending webhook:', err)
           }
         }
+
         break
       }
 

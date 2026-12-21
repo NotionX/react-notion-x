@@ -6,9 +6,11 @@ export function getCollectionGroups(
   collectionData: any
 ): any[] {
   const elems = collectionView?.format?.collection_groups || []
+
   return elems.map(({ property, hidden, value: { value, type } }: any) => {
     const isUncategorizedValue = value === undefined
     const isDateValue = value?.range
+
     // TODO: review dates reducers
     const queryLabel = isUncategorizedValue
       ? 'uncategorized'
@@ -17,8 +19,10 @@ export function getCollectionGroups(
         : value?.value || value
 
     const collectionGroup = collectionData[`results:${type}:${queryLabel}`]
+
     let queryValue =
       !isUncategorizedValue && (isDateValue || value?.value || value)
+
     let schema = collection.schema[property]
 
     // Checkbox boolen value must be Yes||No

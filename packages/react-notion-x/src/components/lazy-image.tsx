@@ -33,9 +33,11 @@ export function LazyImage({
 }) {
   const { recordMap, zoom, previewImages, forceCustomImages, components } =
     useNotionContext()
+
   const zoomRef = React.useRef(zoom ? zoom.clone() : null)
   const [loadedSrc, setLoadedSrc] = React.useState<string | null>(null)
   const isLoaded = loadedSrc === src
+
   const previewImage = previewImages
     ? (recordMap?.preview_images?.[src!] ??
       recordMap?.preview_images?.[normalizeUrl(src)])
@@ -85,6 +87,7 @@ export function LazyImage({
     const wrapperStyle: React.CSSProperties = {
       width: '100%'
     }
+
     const imgStyle: React.CSSProperties = {}
 
     if (height) {

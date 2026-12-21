@@ -1,4 +1,4 @@
-import { type ExtendedRecordMap } from 'notion-types'
+import type { ExtendedRecordMap } from 'notion-types'
 import { describe, expect, test } from 'vitest'
 
 import {
@@ -44,6 +44,7 @@ describe('isPublicNotionPage', () => {
   test('walks from a user-only child to its public ancestor', () => {
     const childId = '11111111-1111-4111-8111-111111111111'
     const parentId = '22222222-2222-4222-8222-222222222222'
+
     const recordMap = createRecordMap([
       { id: childId, parentId, permissions: [userPermission] },
       { id: parentId, permissions: [publicPermission] }
@@ -54,6 +55,7 @@ describe('isPublicNotionPage', () => {
 
   test('does not use an unrelated public block for a private root', () => {
     const rootId = '11111111-1111-4111-8111-111111111111'
+
     const recordMap = createRecordMap([
       { id: rootId, permissions: [userPermission] },
       {
@@ -65,7 +67,9 @@ describe('isPublicNotionPage', () => {
     expect(isPublicNotionPage(recordMap, rootId.replaceAll('-', ''))).toBe(
       false
     )
+
     expect(isPublicNotionBlock(recordMap, rootId)).toBe(false)
+
     expect(
       isPublicNotionBlock(recordMap, '22222222-2222-4222-8222-222222222222')
     ).toBe(true)
@@ -73,6 +77,7 @@ describe('isPublicNotionPage', () => {
 
   test('accepts dashed and undashed explicit root IDs', () => {
     const rootId = '11111111-1111-4111-8111-111111111111'
+
     const recordMap = createRecordMap([
       { id: rootId, permissions: [userPermission, publicPermission] }
     ])

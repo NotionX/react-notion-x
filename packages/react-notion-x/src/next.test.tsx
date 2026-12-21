@@ -10,6 +10,7 @@ describe('wrapNextImage', () => {
     receivedProps = props
     return null
   }
+
   const Image = wrapNextImage(NextImage)
 
   beforeEach(() => {
@@ -38,6 +39,7 @@ describe('wrapNextImage', () => {
       alt: 'image',
       fill: true
     })
+
     expect(receivedProps?.width).toBeUndefined()
     expect(receivedProps?.height).toBeUndefined()
   })

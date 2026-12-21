@@ -4,10 +4,12 @@ export type MapPageUrlFn = (
   pageId: string,
   recordMap?: types.ExtendedRecordMap
 ) => string
+
 export type MapImageUrlFn = (
   url: string | undefined,
   block: types.Block
 ) => string | undefined
+
 export type SearchNotionFn = (
   params: types.SearchParams
 ) => Promise<types.SearchResults>
@@ -89,6 +91,7 @@ export interface CollectionCardProps {
   }>
   className?: string
 }
+
 export interface CollectionGroupProps {
   collection: types.Collection
   collectionViewComponent: React.ElementType

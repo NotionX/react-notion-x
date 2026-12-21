@@ -1,4 +1,4 @@
-import { type ExtendedRecordMap } from 'notion-types'
+import type { ExtendedRecordMap } from 'notion-types'
 
 export const imageRegressionRootId = '11111111-1111-4111-8111-111111111111'
 export const imageRegressionBlockId = '30bedb27-f124-81af-ad6f-d52af5294891'

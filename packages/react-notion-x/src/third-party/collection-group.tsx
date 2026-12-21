@@ -1,4 +1,4 @@
-import { type CollectionGroupProps } from '../types'
+import type { CollectionGroupProps } from '../types'
 import { Property } from './property'
 
 export function CollectionGroup({

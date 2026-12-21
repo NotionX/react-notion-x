@@ -1,9 +1,9 @@
-import { type ImageBlock } from 'notion-types'
+import type { ImageBlock } from 'notion-types'
 import { getBlockValue, getTextContent } from 'notion-utils'
 
 import { LazyImage } from '../components/lazy-image'
 import { dummyLink, NotionContextProvider, useNotionContext } from '../context'
-import { type CollectionCardProps } from '../types'
+import type { CollectionCardProps } from '../types'
 import { cs } from '../utils'
 import { Property } from './property'
 
@@ -18,6 +18,7 @@ export function CollectionCard({
   ...rest
 }: CollectionCardProps) {
   const ctx = useNotionContext()
+
   const {
     components,
     recordMap,
@@ -25,10 +26,12 @@ export function CollectionCard({
     mapImageUrl,
     isLinkCollectionToUrlProperty
   } = ctx
+
   let coverContent = null
 
   const { page_cover_position = 0.5, card_cover_position = 0.5 } =
     block.format || ({} as any)
+
   const coverPosition = (1 - page_cover_position) * 100
   const cardCoverPosition = (1 - card_cover_position) * 100
 
@@ -43,6 +46,7 @@ export function CollectionCard({
       const contentBlock = getBlockValue(
         recordMap.block[contentBlockId]
       ) as ImageBlock
+
       if (!contentBlock) {
         console.log('"page_content" missing block', contentBlockId)
         return null
@@ -105,6 +109,7 @@ export function CollectionCard({
         const files = data
           .filter((v) => v.length === 2)
           .map((f) => f.flat().flat())
+
         const file = files[0]
 
         if (file) {
@@ -132,6 +137,7 @@ export function CollectionCard({
   }
 
   let linkProperties: any[] = []
+
   // check if a visible property has a url and we settings are for linking to it for the card
   if (isLinkCollectionToUrlProperty && properties) {
     linkProperties = properties
@@ -152,6 +158,7 @@ export function CollectionCard({
   }
 
   let url = null
+
   if (
     linkProperties &&
     linkProperties.length > 0 &&
@@ -187,6 +194,7 @@ export function CollectionCard({
           .map((p) => {
             if (!block.properties || !p.property) return null
             const schema = collection.schema[p.property]
+
             const data =
               block.properties[p.property as keyof typeof block.properties]
 

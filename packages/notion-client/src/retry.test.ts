@@ -1,4 +1,4 @@
-import { type FetchContext } from 'ofetch'
+import type { FetchContext } from 'ofetch'
 import { describe, expect, test } from 'vitest'
 
 import {
@@ -41,6 +41,7 @@ describe('parseRetryAfter', () => {
     const retryAfter = parseRetryAfter(
       new Date(Date.now() + 10_000).toUTCString()
     )
+
     expect(retryAfter).toBeGreaterThan(8000)
     expect(retryAfter).toBeLessThanOrEqual(10_000)
   })
@@ -63,6 +64,7 @@ describe('getServerSuggestedDelay', () => {
       retryAfter: '2',
       data: { clientData: { retryAfter: 99 } }
     })
+
     expect(getServerSuggestedDelay(context.response)).toBe(2000)
   })
 
@@ -124,10 +126,12 @@ describe('getRetryDelay', () => {
   test('backs off exponentially with full jitter on transient errors', () => {
     // full jitter is uniform over [0, exponential], so assert the ceiling
     const ceilings = [1000, 2000, 4000]
+
     for (const [i, retry] of [3, 2, 1].entries()) {
       const delays = Array.from({ length: 50 }, () =>
         getRetryDelay(createContext({ status: 503, retry }), defaultMaxRetries)
       )
+
       for (const delay of delays) {
         expect(delay).toBeGreaterThanOrEqual(0)
         expect(delay).toBeLessThanOrEqual(ceilings[i]!)
@@ -139,6 +143,7 @@ describe('getRetryDelay', () => {
     const delays = Array.from({ length: 50 }, () =>
       getRetryDelay(createContext({ status: 503, retry: 0 }), 100)
     )
+
     for (const delay of delays) {
       expect(delay).toBeLessThanOrEqual(60_000)
     }

@@ -9,6 +9,7 @@ export const getPageTweetIds = (
   recordMap: types.ExtendedRecordMap
 ): string[] => {
   const tweetUrls = getPageTweetUrls(recordMap)
+
   return tweetUrls
     .map((url) => {
       try {

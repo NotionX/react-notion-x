@@ -15,6 +15,7 @@ export class NotionCompatAPI {
 
   public async getPage(rawPageId: string): Promise<notion.ExtendedRecordMap> {
     const pageId = parsePageId(rawPageId)
+
     if (!pageId) {
       throw new Error(`Invalid page id "${rawPageId}"`)
     }
@@ -24,6 +25,7 @@ export class NotionCompatAPI {
       this.client.blocks.retrieve({ block_id: pageId }),
       this.getAllBlockChildren(pageId)
     ])
+
     const { blockMap, blockChildrenMap, pageMap, parentMap } =
       await this.resolvePage(pageId)
 
@@ -68,17 +70,21 @@ export class NotionCompatAPI {
       }
 
       pendingBlockIds.add(blockId)
+
       void queue.add(async () => {
         try {
           let partialBlock = blockMap[blockId]
+
           if (!partialBlock) {
             partialBlock = await this.client.blocks.retrieve({
               block_id: blockId
             })
+
             blockMap[blockId] = partialBlock
           }
 
           const block = partialBlock as types.Block
+
           if (block.type === 'child_page') {
             if (!pageMap[blockId]) {
               const partialPage = await this.client.pages.retrieve({
@@ -88,23 +94,28 @@ export class NotionCompatAPI {
               pageMap[blockId] = partialPage
 
               const page = partialPage as types.Page
+
               switch (page.parent?.type) {
                 case 'page_id':
                   void processBlock(page.parent.page_id, {
                     shallow: true
                   })
+
                   if (!parentMap[blockId]) {
                     parentMap[blockId] = page.parent.page_id
                   }
+
                   break
 
                 case 'database_id':
                   void processBlock(page.parent.database_id, {
                     shallow: true
                   })
+
                   if (!parentMap[blockId]) {
                     parentMap[blockId] = page.parent.database_id
                   }
+
                   break
               }
             }
@@ -125,6 +136,7 @@ export class NotionCompatAPI {
           for (const child of children) {
             const childBlock = child as types.Block
             const mappedChildBlock = blockMap[child.id] as types.Block
+
             if (
               !mappedChildBlock ||
               (!mappedChildBlock.type && childBlock.type)
@@ -134,6 +146,7 @@ export class NotionCompatAPI {
 
               const details: any =
                 childBlock[childBlock.type as keyof types.Block]
+
               if (details?.rich_text) {
                 const richTextMentions = details.rich_text.filter(
                   (richTextItem: types.RichTextItem) =>
@@ -163,12 +176,14 @@ export class NotionCompatAPI {
                     void processBlock(childBlock.link_to_page.page_id, {
                       shallow: true
                     })
+
                     break
 
                   case 'database_id':
                     void processBlock(childBlock.link_to_page.database_id, {
                       shallow: true
                     })
+
                     break
                 }
               }

@@ -10,6 +10,7 @@ export const getDateValue = (prop: any[]): types.FormattedDate | null => {
     } else {
       for (const v of prop) {
         const value = getDateValue(v as any[])
+
         if (value) {
           return value
         }

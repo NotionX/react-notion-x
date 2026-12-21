@@ -37,18 +37,22 @@ export function decorationsToMarkdown(
           case 'p': {
             const pageId = formatValue as string
             const pageBlock = getBlockValue(recordMap.block[pageId])
+
             const pageTitle = (pageBlock as any)?.properties?.title
               ? getTextContent((pageBlock as any).properties.title)
               : pageId
+
             return `[${pageTitle}](/${pageId})`
           }
 
           case '‣': {
             const [_, linkId] = formatValue as [string, string]
             const targetBlock = getBlockValue(recordMap.block[linkId])
+
             const title = (targetBlock as any)?.properties?.title
               ? getTextContent((targetBlock as any).properties.title)
               : linkId
+
             return `[${title}](/${linkId})`
           }
 
@@ -58,17 +62,21 @@ export function decorationsToMarkdown(
           case 'd': {
             const dateVal = formatValue as FormattedDate
             let dateStr = formatDate(dateVal.start_date)
+
             if (dateVal.end_date) {
               dateStr += ` → ${formatDate(dateVal.end_date)}`
             }
+
             return dateStr
           }
 
           case 'u': {
             const userId = formatValue as string
             const userRaw = recordMap.notion_user?.[userId]
+
             if (userRaw) {
               const user = getBlockValue(userRaw as any) as any
+
               if (user) {
                 const name = [user.given_name, user.family_name]
                   .filter(Boolean)
@@ -95,6 +103,7 @@ export function decorationsToMarkdown(
             if (!blockId) return ''
 
             const eoi = getBlockValue(recordMap.block[blockId])
+
             if (!eoi) {
               console.log('"eoi" missing block', blockId)
               return ''
@@ -105,6 +114,7 @@ export function decorationsToMarkdown(
 
             const title = attributes.find((attr: any) => attr.id === 'title')
               ?.values[0]
+
             if (!title) return ''
 
             return `[${title}](${original_url})`

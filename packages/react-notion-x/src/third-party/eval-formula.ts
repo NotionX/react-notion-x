@@ -45,6 +45,7 @@ export function evalFormula(
 
     case 'constant': {
       const value = formula.value
+
       switch (formula.result_type) {
         case 'text':
           return value
@@ -78,9 +79,11 @@ export function evalFormula(
           // console.log('date', text, value)
 
           const v = getDateValue(value!)
+
           if (v) {
             if (endDate && v.end_date) {
               const date = new Date(v.end_date)
+
               return new Date(
                 date.getUTCFullYear(),
                 date.getUTCMonth(),
@@ -88,6 +91,7 @@ export function evalFormula(
               )
             } else {
               const date = new Date(v.start_date)
+
               return new Date(
                 date.getUTCFullYear(),
                 date.getUTCMonth(),
@@ -222,6 +226,7 @@ function evalFunctionFormula(
 
     case 'max': {
       const values = args.map((arg) => evalFormula(arg, ctx) as number)
+
       return values.reduce(
         (acc, value) => Math.max(acc, value),
         Number.NEGATIVE_INFINITY
@@ -230,6 +235,7 @@ function evalFunctionFormula(
 
     case 'min': {
       const values = args.map((arg) => evalFormula(arg, ctx) as number)
+
       return values.reduce(
         (acc, value) => Math.min(acc, value),
         Number.POSITIVE_INFINITY
@@ -340,9 +346,11 @@ function evalFunctionFormula(
     case 'slice': {
       const value = evalFormula(args[0]!, ctx) as string
       const beginIndex = evalFormula(args[1]!, ctx) as number
+
       const endIndex = args[2]
         ? (evalFormula(args[2], ctx) as number)
         : value.length
+
       return value.slice(beginIndex, endIndex)
     }
 
@@ -369,6 +377,7 @@ function evalFunctionFormula(
       const date1 = evalFormula(args[0]!, ctx) as Date
       const date2 = evalFormula(args[1]!, ctx) as Date
       const unit = evalFormula(args[2]!, ctx) as string
+
       return (
         (
           intervalToDuration({
@@ -394,10 +403,12 @@ function evalFunctionFormula(
 
     case 'formatDate': {
       const date = evalFormula(args[0]!, ctx) as Date
+
       const formatValue = (evalFormula(args[1]!, ctx) as string).replace(
         'dddd',
         'eeee'
       )
+
       return format(date, formatValue)
     }
 

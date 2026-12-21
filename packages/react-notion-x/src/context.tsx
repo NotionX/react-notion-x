@@ -1,4 +1,4 @@
-import { type ExtendedRecordMap } from 'notion-types'
+import type { ExtendedRecordMap } from 'notion-types'
 import {
   defaultMapImageUrl,
   defaultMapPageUrl,
@@ -11,11 +11,11 @@ import { AssetWrapper } from './components/asset-wrapper'
 import { Checkbox as DefaultCheckbox } from './components/checkbox'
 import { Header } from './components/header'
 import { wrapNextImage, wrapNextLink } from './next'
-import {
-  type MapImageUrlFn,
-  type MapPageUrlFn,
-  type NotionComponents,
-  type SearchNotionFn
+import type {
+  MapImageUrlFn,
+  MapPageUrlFn,
+  NotionComponents,
+  SearchNotionFn
 } from './types'
 
 export interface NotionContext {
@@ -85,15 +85,19 @@ export interface PartialNotionContext {
 function DefaultLink(props: any) {
   return <a target='_blank' rel='noopener noreferrer' {...props} />
 }
+
 const DefaultLinkMemo = React.memo(DefaultLink)
+
 function DefaultPageLink(props: any) {
   return <a {...props} />
 }
+
 const DefaultPageLinkMemo = React.memo(DefaultPageLink)
 
 function DefaultEmbed(props: any) {
   return <AssetWrapper {...props} />
 }
+
 const DefaultHeader = Header
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -251,6 +255,7 @@ export function NotionContextProvider({
       Object.defineProperty(resolveImageUrl, defaultImageMapperMarker, {
         value: true
       })
+
       return resolveImageUrl
     }
 

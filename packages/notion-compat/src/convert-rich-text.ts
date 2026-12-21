@@ -39,6 +39,7 @@ export function convertRichTextItem(
   const details = richTextItem[
     richTextItem.type as keyof types.RichTextItem
   ] as any
+
   if (details && typeof details === 'object') {
     if (details.link?.url) {
       subdecorations.push(['a', details.link.url])
@@ -88,6 +89,7 @@ export function convertRichTextItem(
                 time_zone: mention.date.time_zone || undefined
               }
             ])
+
             break
 
           case 'user':

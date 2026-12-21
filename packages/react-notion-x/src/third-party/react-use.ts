@@ -122,6 +122,7 @@ export const useLocalStorage = <T>(
   if (!isBrowser) {
     return [initialValue as T, noop, noop]
   }
+
   if (!key) {
     throw new Error('useLocalStorage key may not be falsy')
   }
@@ -141,12 +142,14 @@ export const useLocalStorage = <T>(
         : JSON.stringify
 
       const localStorageValue = localStorage.getItem(key)
+
       if (localStorageValue !== null) {
         return deserializer(localStorageValue)
       } else {
         if (initialValue) {
           localStorage.setItem(key, serializer(initialValue))
         }
+
         return initialValue
       }
     } catch {
@@ -170,6 +173,7 @@ export const useLocalStorage = <T>(
           typeof valOrFunc === 'function'
             ? (valOrFunc as any)(state)
             : valOrFunc
+
         if (newState === undefined) return
         let value: string
 
@@ -216,8 +220,8 @@ export const useClientStyle = (
   serverStyle: React.CSSProperties = {}
 ) => {
   const [isMounted, setIsMounted] = useState(false)
+
   useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect
     setIsMounted(true)
   }, [])
 

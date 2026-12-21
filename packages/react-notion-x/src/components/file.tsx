@@ -1,4 +1,4 @@
-import { type FileBlock } from 'notion-types'
+import type { FileBlock } from 'notion-types'
 import { getSignedFileUrl } from 'notion-utils'
 
 import { useNotionContext } from '../context'

@@ -1,4 +1,4 @@
-import { type Block, type Decoration } from 'notion-types'
+import type { Block, Decoration } from 'notion-types'
 import { getBlockTitle } from 'notion-utils'
 import React from 'react'
 
@@ -26,6 +26,7 @@ export function PageTitleImpl({
     block.type === 'collection_view'
   ) {
     const title = getBlockTitle(block, recordMap)
+
     if (!title) {
       return null
     }

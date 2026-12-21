@@ -9,6 +9,7 @@ export const getPageTweetUrls = (
   recordMap: types.ExtendedRecordMap
 ): string[] => {
   const blockIds = Object.keys(recordMap.block)
+
   const tweetUrls: string[] = blockIds
     .map((blockId) => {
       const block = getBlockValue(recordMap.block[blockId])

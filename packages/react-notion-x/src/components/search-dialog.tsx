@@ -209,6 +209,7 @@ export class SearchDialog extends React.Component<{
     }
 
     this.setState({ isLoading: true })
+
     const result: any = await searchNotion({
       query,
       ancestorId: rootBlockId
@@ -228,6 +229,7 @@ export class SearchDialog extends React.Component<{
           if (!block) return
 
           const title = getBlockTitle(block, searchResult.recordMap)
+
           if (!title) {
             return
           }
@@ -235,6 +237,7 @@ export class SearchDialog extends React.Component<{
           result.title = title
           result.block = block
           result.recordMap = searchResult.recordMap
+
           result.page =
             getBlockParentPage(block, searchResult.recordMap, {
               inclusive: true
@@ -258,6 +261,7 @@ export class SearchDialog extends React.Component<{
       const searchResultsMap = Object.fromEntries(
         results.map((result: any) => [result.page.id, result])
       )
+
       searchResult.results = Object.values(searchResultsMap)
     }
 

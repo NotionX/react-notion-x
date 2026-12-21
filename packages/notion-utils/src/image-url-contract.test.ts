@@ -1,4 +1,4 @@
-import { type Block, type ExtendedRecordMap } from 'notion-types'
+import type { Block, ExtendedRecordMap } from 'notion-types'
 import { describe, expect, test } from 'vitest'
 
 import { defaultMapImageUrl, getPageImageUrls } from './index'
@@ -20,9 +20,11 @@ const expectStableNotionProxy = (
 
   const url = new URL(mappedUrl!)
   expect(url.origin).toBe('https://app.notion.com')
+
   expect(decodeURIComponent(url.pathname.slice('/image/'.length))).toBe(
     privateSource
   )
+
   expect(Object.fromEntries(url.searchParams)).toEqual({
     table: 'block',
     id: imageBlock.id,
@@ -65,6 +67,7 @@ describe('stable Notion image URL mapping', () => {
     }
   ])('maps a $name to a stable Notion proxy', ({ source, privateSource }) => {
     expect.hasAssertions()
+
     expectStableNotionProxy(
       defaultMapImageUrl(source, imageBlock),
       privateSource
@@ -112,6 +115,7 @@ describe('stable Notion image URL mapping', () => {
     expect.hasAssertions()
 
     const privateSource = 'attachment:file-id:image.png'
+
     const source = `https://www.notion.so/image/${encodeURIComponent(
       privateSource
     )}?table=space&id=stale-id&cache=legacy`
@@ -127,6 +131,7 @@ describe('stable Notion image URL mapping', () => {
       ...imageBlock,
       id: '30bedb27f12481afad6fd52af5294891'
     } as unknown as Block
+
     const mappedUrl = new URL(
       defaultMapImageUrl('attachment:file-id:image.png', undashedBlock)!
     )
@@ -143,6 +148,7 @@ describe('stable Notion image URL mapping', () => {
         ...imageBlock,
         parent_table: parentTable
       } as Block
+
       const mappedUrl = new URL(
         defaultMapImageUrl('attachment:file-id:image.png', block)!
       )
@@ -177,12 +183,14 @@ describe('getPageImageUrls', () => {
     'does not emit an expired $name from a cached record map',
     ({ expiredSignedUrl }) => {
       const source = 'attachment:file-id:image.png'
+
       const block = {
         ...imageBlock,
         properties: {
           source: [[source]]
         }
       } as Block
+
       const recordMap = {
         block: {
           'page-id': {
@@ -218,6 +226,7 @@ describe('getPageImageUrls', () => {
       expectStableNotionProxy(imageUrls[0], 'attachment:file-id:image.png')
 
       const customMapperSources: string[] = []
+
       const customImageUrls = getPageImageUrls(recordMap, {
         mapImageUrl: (url) => {
           customMapperSources.push(url)
@@ -227,6 +236,7 @@ describe('getPageImageUrls', () => {
 
       expect(customMapperSources).toEqual(customImageUrls)
       expect(customImageUrls).not.toContain(expiredSignedUrl)
+
       expectStableNotionProxy(
         customImageUrls[0],
         'attachment:file-id:image.png'
@@ -240,6 +250,7 @@ describe('getPageImageUrls', () => {
     const pageIcon = 'attachment:icon-id:icon.png'
     const bookmarkCover = 'attachment:bookmark-cover-id:cover.png'
     const bookmarkIcon = 'attachment:bookmark-icon-id:icon.png'
+
     const pageBlock = {
       id: 'page-id',
       type: 'page',
@@ -250,6 +261,7 @@ describe('getPageImageUrls', () => {
       },
       permissions: [{ role: 'reader', type: 'public_permission' }]
     } as unknown as Block
+
     const bookmarkBlock = {
       id: 'bookmark-id',
       type: 'bookmark',
@@ -260,12 +272,14 @@ describe('getPageImageUrls', () => {
         bookmark_icon: bookmarkIcon
       }
     } as unknown as Block
+
     const block = {
       ...imageBlock,
       properties: {
         source: [[imageSource]]
       }
     } as Block
+
     const originalSources = [
       pageCover,
       pageIcon,
@@ -273,6 +287,7 @@ describe('getPageImageUrls', () => {
       bookmarkIcon,
       imageSource
     ]
+
     const recordMap = {
       block: {
         [pageBlock.id]: { role: 'reader', value: pageBlock },
@@ -290,6 +305,7 @@ describe('getPageImageUrls', () => {
         ])
       )
     } as ExtendedRecordMap
+
     const imageUrls = getPageImageUrls(recordMap, {
       mapImageUrl: defaultMapImageUrl
     })
@@ -297,6 +313,7 @@ describe('getPageImageUrls', () => {
     expect(
       imageUrls.map((imageUrl) => {
         const url = new URL(imageUrl)
+
         return {
           source: decodeURIComponent(url.pathname.slice('/image/'.length)),
           id: url.searchParams.get('id')
@@ -309,6 +326,7 @@ describe('getPageImageUrls', () => {
       { source: bookmarkIcon, id: bookmarkBlock.id },
       { source: imageSource, id: block.id }
     ])
+
     expect(imageUrls.every((imageUrl) => !imageUrl.includes('/expired/'))).toBe(
       true
     )
@@ -321,10 +339,13 @@ describe('getPageImageUrls', () => {
     const privateImageId = '44444444-4444-4444-8444-444444444444'
     const publicSource = 'attachment:public-id:public.png'
     const privateSource = 'attachment:private-id:private.png'
+
     const publicSignedUrl =
       'https://file.notion.com/f/f/space/public-id/public.png?expirationTimestamp=4102444800000&signature=public'
+
     const privateSignedUrl =
       'https://file.notion.com/f/f/space/private-id/private.png?expirationTimestamp=4102444800000&signature=private'
+
     const recordMap = {
       block: {
         [rootId]: {
@@ -387,9 +408,11 @@ describe('getPageImageUrls', () => {
     expect(imageUrls[0]).not.toBe(publicSignedUrl)
     const publicImageUrl = new URL(imageUrls[0]!)
     expect(publicImageUrl.origin).toBe('https://app.notion.com')
+
     expect(
       decodeURIComponent(publicImageUrl.pathname.slice('/image/'.length))
     ).toBe(publicSource)
+
     expect(publicImageUrl.searchParams.get('id')).toBe(publicImageId)
     expect(imageUrls[1]).toBe(privateSignedUrl)
   })

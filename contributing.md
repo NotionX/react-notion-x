@@ -4,7 +4,7 @@ Suggestions and pull requests are highly encouraged. Have a look at the [open is
 
 ## Development
 
-To develop the project locally, you'll need a recent version of Node.js and `pnpm` installed globally.
+To develop the project locally, you'll need Node.js 22.18+ on the 22.x line, 24.11+ on the 24.x line, or 26+, and pnpm 12.30.1.
 
 To get started, clone the repo and run `pnpm install` from the root directory:
 

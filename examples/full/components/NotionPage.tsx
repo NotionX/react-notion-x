@@ -4,7 +4,7 @@ import Head from 'next/head'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { type ExtendedRecordMap } from 'notion-types'
+import type { ExtendedRecordMap } from 'notion-types'
 import { getPageTitle } from 'notion-utils'
 import { NotionRenderer } from 'react-notion-x'
 import TweetEmbed from 'react-tweet-embed'
@@ -82,21 +82,26 @@ const Code = dynamic(() =>
       // @ts-expect-error ignore no prisma types
       import('prismjs/components/prism-yaml.js')
     ])
+
     return m.Code
   })
 )
+
 const Collection = dynamic(() =>
   import('react-notion-x/third-party/collection').then((m) => m.Collection)
 )
+
 const Equation = dynamic(() =>
   import('react-notion-x/third-party/equation').then((m) => m.Equation)
 )
+
 const Pdf = dynamic(
   () => import('react-notion-x/third-party/pdf').then((m) => m.Pdf),
   {
     ssr: false
   }
 )
+
 const Modal = dynamic(
   () => import('react-notion-x/third-party/modal').then((m) => m.Modal),
   {
@@ -169,6 +174,7 @@ export function NotionPage({
   const title = getPageTitle(recordMap) ?? ''
 
   const socialDescription = 'React Notion X Demo'
+
   const socialImage =
     'https://react-notion-x-demo.transitivebullsh.it/social.jpg'
 

@@ -4,6 +4,7 @@ import styles from './styles.module.css'
 
 export function LoadingIcon(props: any) {
   const { className, ...rest } = props
+
   return (
     <svg
       className={cs(styles.loadingIcon, className)}

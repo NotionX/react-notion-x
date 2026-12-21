@@ -1,4 +1,4 @@
-import { type ExtendedRecordMap } from 'notion-types'
+import type { ExtendedRecordMap } from 'notion-types'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 
@@ -49,6 +49,7 @@ test('disables custom image optimization for external bookmark images', () => {
   )
 
   expect(receivedImageProps).toHaveLength(2)
+
   expect(receivedImageProps).toEqual([
     expect.objectContaining({
       src: 'https://github.com/favicon.ico',

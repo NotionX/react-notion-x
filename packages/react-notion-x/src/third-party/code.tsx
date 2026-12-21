@@ -11,7 +11,7 @@ import 'prismjs/components/prism-tsx.min.js'
 import 'prismjs/components/prism-typescript.min.js'
 
 import copyToClipboard from 'clipboard-copy'
-import { type CodeBlock } from 'notion-types'
+import type { CodeBlock } from 'notion-types'
 import { getBlockTitle } from 'notion-utils'
 // eslint-disable-next-line import/no-duplicates, no-duplicate-imports
 import prism from 'prismjs'
@@ -35,6 +35,7 @@ export function Code({
   const copyTimeout = React.useRef<number | undefined>(undefined)
   const { recordMap } = useNotionContext()
   const content = getBlockTitle(block, recordMap)
+
   const language = (() => {
     const languageNotion = (
       block.properties?.language?.[0]?.[0] || defaultLanguage
@@ -49,9 +50,11 @@ export function Code({
         return languageNotion
     }
   })()
+
   const caption = block.properties.caption
 
   const codeRef = React.useRef<HTMLElement | null>(null)
+
   React.useEffect(() => {
     if (codeRef.current) {
       try {

@@ -1,8 +1,4 @@
-import {
-  type Block,
-  type ExtendedRecordMap,
-  type PageBlock
-} from 'notion-types'
+import type { Block, ExtendedRecordMap, PageBlock } from 'notion-types'
 
 import { getBlockCollectionId } from './get-block-collection-id'
 import { getBlockValue } from './get-block-value'
@@ -17,6 +13,7 @@ export function getBlockIcon(block: Block, recordMap: ExtendedRecordMap) {
     block.type === 'collection_view'
   ) {
     const collectionId = getBlockCollectionId(block, recordMap)
+
     if (collectionId) {
       const collection = getBlockValue(recordMap.collection[collectionId])
 

@@ -1,8 +1,4 @@
-import {
-  type Block,
-  type Decoration,
-  type ExternalObjectInstance
-} from 'notion-types'
+import type { Block, Decoration, ExternalObjectInstance } from 'notion-types'
 import { getBlockValue, parsePageId } from 'notion-utils'
 import React from 'react'
 
@@ -60,6 +56,7 @@ export function Text({
                 // link to an internal block (within the current workspace)
                 const blockId = decorator[1]
                 const linkedBlock = getBlockValue(recordMap.block[blockId])
+
                 if (!linkedBlock) {
                   console.log('"p" missing block', blockId)
                   return null
@@ -253,9 +250,11 @@ export function Text({
 
               case 'eoi': {
                 const blockId = decorator[1]
+
                 const externalObjectInstance = getBlockValue(
                   recordMap.block[blockId]
                 ) as ExternalObjectInstance
+
                 if (!externalObjectInstance) {
                   console.log('"eoi" missing block', blockId)
                   return null
@@ -267,10 +266,12 @@ export function Text({
               case 'ce': {
                 const customEmojiId = decorator[1]
                 const emojiUrl = recordMap.custom_emojis?.[customEmojiId]
+
                 if (!emojiUrl) {
                   console.log('missing custom emoji', customEmojiId)
                   return null
                 }
+
                 return (
                   <img
                     className='notion-custom-emoji'

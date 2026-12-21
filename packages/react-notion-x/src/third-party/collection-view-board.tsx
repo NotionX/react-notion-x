@@ -1,11 +1,11 @@
 import type * as types from 'notion-types'
-import { type PageBlock } from 'notion-types'
+import type { PageBlock } from 'notion-types'
 import { getBlockValue } from 'notion-utils'
 import React from 'react'
 
 import { useNotionContext } from '../context'
 import { EmptyIcon } from '../icons/empty-icon'
-import { type CollectionViewProps } from '../types'
+import type { CollectionViewProps } from '../types'
 import { cs } from '../utils'
 import { CollectionCard } from './collection-card'
 import { CollectionGroup } from './collection-group'
@@ -66,6 +66,7 @@ function Board({
   padding?: number
 }) {
   const { recordMap } = useNotionContext()
+
   const {
     board_cover = { type: 'none' },
     board_cover_size = 'medium',
@@ -102,9 +103,11 @@ function Board({
                 // no groupResults in the data when collection is in a toggle
                 return null
               }
+
               const group = (collectionData as any).board_columns.results![
                 index
               ]
+
               const schema = collection.schema[p.property]
 
               if (!group || !schema || p.hidden) {
@@ -149,6 +152,7 @@ function Board({
             if (!p?.value?.type) return null
 
             const schema = collection.schema[p.property]
+
             const group = (collectionData as any)[
               `results:${p?.value?.type}:${p?.value?.value || 'uncategorized'}`
             ]
@@ -163,6 +167,7 @@ function Board({
                   const block = getBlockValue(
                     recordMap.block[blockId]
                   ) as PageBlock
+
                   if (!block) return null
 
                   return (

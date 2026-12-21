@@ -1,10 +1,10 @@
 import type * as types from 'notion-types'
-import { type PageBlock } from 'notion-types'
+import type { PageBlock } from 'notion-types'
 import { getBlockValue } from 'notion-utils'
 import React from 'react'
 
 import { useNotionContext } from '../context'
-import { type CollectionViewProps } from '../types'
+import type { CollectionViewProps } from '../types'
 import { cs } from '../utils'
 import { CollectionCard } from './collection-card'
 import { CollectionGroup } from './collection-group'
@@ -64,6 +64,7 @@ function Gallery({
   collectionView: types.CollectionView
 }) {
   const { recordMap } = useNotionContext()
+
   const {
     gallery_cover = { type: 'none' },
     gallery_cover_size = 'medium',
@@ -78,6 +79,7 @@ function Gallery({
 
   const showLoadMore =
     shouldLimit && !isExpanded && (blockIds?.length || 0) > loadLimit
+
   const visibleBlockIds = showLoadMore
     ? blockIds?.slice(0, loadLimit)
     : blockIds

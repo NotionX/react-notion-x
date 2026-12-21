@@ -1,8 +1,4 @@
-import {
-  type Block,
-  type ExtendedRecordMap,
-  type PageBlock
-} from 'notion-types'
+import type { Block, ExtendedRecordMap, PageBlock } from 'notion-types'
 
 import { getBlockTitle } from './get-block-title'
 import { getBlockValue } from './get-block-value'
@@ -45,12 +41,14 @@ export function estimatePageReadTime(
 ): PageReadTimeEstimate {
   const stats = getBlockContentStats(block, recordMap)
   const totalWordsReadTimeInMinutes = stats.numWords / wordsPerMinute
+
   const totalImageReadTimeInSeconds =
     stats.numImages > 10
       ? (stats.numImages / 2) * (imageReadTimeInSeconds + 3) +
         (stats.numImages - 10) * 3 // n/2(a+b) + 3 sec/image
       : (stats.numImages / 2) *
         (2 * imageReadTimeInSeconds + (1 - stats.numImages)) // n/2[2a+(n-1)d]
+
   const totalImageReadTimeInMinutes = totalImageReadTimeInSeconds / 60
 
   const totalReadTimeInMinutes =
@@ -192,6 +190,7 @@ function getBlockContentStats(
         if (!page) continue
 
         const toc = getPageTableOfContents(page, recordMap)
+
         for (const tocItem of toc) {
           stats.numWords += countWordsInText(tocItem.text)
         }
@@ -206,15 +205,18 @@ function getBlockContentStats(
         if (!referencePointerId) {
           continue
         }
+
         const referenceBlock = getBlockValue(
           recordMap.block[referencePointerId]
         )
+
         if (referenceBlock) {
           mergeContentStats(
             stats,
             getBlockContentStats(referenceBlock, recordMap)
           )
         }
+
         break
       }
 

@@ -1,4 +1,4 @@
-import { type ExtendedRecordMap, type PageBlock } from 'notion-types'
+import type { ExtendedRecordMap, PageBlock } from 'notion-types'
 
 import { getBlockValue } from './get-block-value'
 import { idToUuid } from './id-to-uuid'
@@ -27,8 +27,10 @@ const getPublicAccess = (
     visitedBlockIds.add(block.id)
 
     const permissions = (block as PageBlock | undefined)?.permissions
+
     if (permissions) {
       foundExplicitPermissions = true
+
       if (permissions.some(({ type }) => type === 'public_permission')) {
         return true
       }

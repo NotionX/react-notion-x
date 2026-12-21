@@ -1,8 +1,8 @@
-import {
-  type Block,
-  type CalloutBlock,
-  type ExtendedRecordMap,
-  type PageBlock
+import type {
+  Block,
+  CalloutBlock,
+  ExtendedRecordMap,
+  PageBlock
 } from 'notion-types'
 import { getBlockIcon, isUrl } from 'notion-utils'
 

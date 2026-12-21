@@ -1,4 +1,4 @@
-import { type PageBlock } from 'notion-types'
+import type { PageBlock } from 'notion-types'
 import { getBlockValue } from 'notion-utils'
 
 import { useNotionContext } from '../context'

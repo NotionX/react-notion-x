@@ -1,6 +1,6 @@
-import {
-  type Block as BlockType,
-  type SyncPointerBlock as SyncPointerBlockType
+import type {
+  Block as BlockType,
+  SyncPointerBlock as SyncPointerBlockType
 } from 'notion-types'
 
 import { NotionBlockRenderer } from '../renderer'
@@ -21,6 +21,7 @@ export function SyncPointerBlock({
   }
 
   const syncPointerBlock = block as SyncPointerBlockType
+
   const referencePointerId =
     syncPointerBlock?.format?.transclusion_reference_pointer?.id
 

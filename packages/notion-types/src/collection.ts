@@ -1,12 +1,12 @@
-import {
-  type Color,
-  type Decoration,
-  type ID,
-  type NumberFormat,
-  type PropertyID,
-  type PropertyType
+import type {
+  Color,
+  Decoration,
+  ID,
+  NumberFormat,
+  PropertyID,
+  PropertyType
 } from './core'
-import { type Formula } from './formula'
+import type { Formula } from './formula'
 
 export interface SelectOption {
   id: ID

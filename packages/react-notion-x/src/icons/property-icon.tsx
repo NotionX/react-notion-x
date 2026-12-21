@@ -1,4 +1,4 @@
-import { type PropertyType } from 'notion-types'
+import type { PropertyType } from 'notion-types'
 
 import AutoIncrementIdIcon from './type-auto-increment-id'
 import CheckboxIcon from './type-checkbox'

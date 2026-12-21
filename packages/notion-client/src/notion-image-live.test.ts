@@ -30,9 +30,11 @@ test(
     const recordMap = await new NotionAPI().getPage(imageRegressionPageId, {
       fetchCollections: false
     })
+
     const imageUrls = getPageImageUrls(recordMap, {
       mapImageUrl: defaultMapImageUrl
     })
+
     const proxyUrlsBySource = new Map<string, URL>()
 
     for (const imageUrl of imageUrls) {
@@ -55,6 +57,7 @@ test(
       expect(url).toBeDefined()
       expect(url!.origin).toBe('https://app.notion.com')
       expect(url!.pathname).toBe(`/image/${encodeURIComponent(source)}`)
+
       expect(Object.fromEntries(url!.searchParams)).toEqual({
         table: 'block',
         id: ownerId,
@@ -86,6 +89,7 @@ test(
 
     const attachmentFixture = notionImageFixtures[0]
     const attachmentProxyUrl = proxyUrlsBySource.get(attachmentFixture.source)!
+
     const redirectResponse = await fetch(attachmentProxyUrl, {
       headers: {
         Range: 'bytes=0-0'
@@ -102,6 +106,7 @@ test(
       expect(new URL(location!).hostname).toBe('img.notionusercontent.com')
       expect(isNotionSignedFileUrl(location!)).toBe(true)
       expect(isNotionFileUrlExpired(location!)).toBe(false)
+
       expect(isNotionFileUrlExpired(location!, Number.MAX_SAFE_INTEGER)).toBe(
         true
       )
@@ -109,9 +114,11 @@ test(
       const ownerBlock = getBlockValue(
         recordMap.block[attachmentFixture.ownerId]
       )
+
       expect(ownerBlock).toBeDefined()
       const remappedUrl = new URL(defaultMapImageUrl(location!, ownerBlock!)!)
       expect(remappedUrl.origin).toBe('https://app.notion.com')
+
       expect(
         decodeURIComponent(remappedUrl.pathname.slice('/image/'.length))
       ).toBe(attachmentFixture.source)

@@ -23,6 +23,7 @@ const getNotionFileUrls = (
 ): Set<string> => {
   if (typeof value === 'string') {
     const notionFileUrl = getStableNotionFileSource(value)
+
     if (notionFileUrl) {
       urls.add(notionFileUrl)
     }
@@ -138,6 +139,7 @@ export class NotionAPI {
       chunkNumber,
       ofetchOptions
     })
+
     const recordMap = page?.recordMap as notion.ExtendedRecordMap
 
     if (!recordMap?.block) {
@@ -188,6 +190,7 @@ export class NotionAPI {
         spaceId?: string
       }> = contentBlockIds.flatMap((blockId) => {
         const block = getBlockValue(recordMap.block[blockId])
+
         const collectionId =
           block &&
           (block.type === 'collection_view' ||
@@ -196,6 +199,7 @@ export class NotionAPI {
 
         if (collectionId) {
           const spaceId = block?.space_id
+
           return block.view_ids?.map((collectionViewId) => ({
             collectionId,
             collectionViewId,
@@ -211,6 +215,7 @@ export class NotionAPI {
         allCollectionInstances,
         async (collectionInstance) => {
           const { collectionId, collectionViewId, spaceId } = collectionInstance
+
           const collectionView = getBlockValue(
             recordMap.collection_view[collectionViewId]
           )
@@ -347,6 +352,7 @@ export class NotionAPI {
               blockValue,
               collection.schema
             )
+
             for (const id of ids) relationPageIdsThisIteration.add(id)
           }
         }
@@ -363,6 +369,7 @@ export class NotionAPI {
           missingRelationPageIds,
           ofetchOptions
         ).then((res) => res.recordMap.block)
+
         recordMap.block = { ...recordMap.block, ...newBlocks }
       } catch (err: any) {
         console.warn(
@@ -384,8 +391,10 @@ export class NotionAPI {
 
     for (const propertyId of Object.keys(blockValue.properties || {})) {
       const schema = collectionSchema[propertyId]
+
       if (schema?.type === 'relation') {
         const decorations = blockValue.properties[propertyId]
+
         if (Array.isArray(decorations)) {
           for (const decoration of decorations) {
             if (
@@ -394,6 +403,7 @@ export class NotionAPI {
               decoration[0] === '‣'
             ) {
               const pagePointer = (decoration as string[][][])[1]?.[0]
+
               if (
                 pagePointer &&
                 Array.isArray(pagePointer) &&
@@ -408,6 +418,7 @@ export class NotionAPI {
         }
       }
     }
+
     return pageIds
   }
 
@@ -439,6 +450,7 @@ export class NotionAPI {
         block.type === 'page'
           ? block.format?.page_cover
           : block.properties?.source?.[0]?.[0]
+
       const primaryNotionFileUrl = primaryUrl
         ? getStableNotionFileSource(primaryUrl)
         : undefined
@@ -536,11 +548,13 @@ export class NotionAPI {
   ) {
     const type = collectionView?.type
     const isBoardType = type === 'board'
+
     const groupBy = isBoardType
       ? collectionView?.format?.board_columns_by
       : collectionView?.format?.collection_group_by
 
     let filters = []
+
     if (collectionView?.format?.property_filters) {
       filters = collectionView.format?.property_filters.map(
         (filterObj: any) => {
@@ -582,7 +596,9 @@ export class NotionAPI {
         collectionView?.format?.board_columns ||
         collectionView?.format?.collection_groups ||
         []
+
       const iterators = [isBoardType ? 'board' : 'group_aggregation', 'results']
+
       const operators = {
         checkbox: 'checkbox_is',
         url: 'string_starts_with',
@@ -594,6 +610,7 @@ export class NotionAPI {
       }
 
       const reducersQuery: Record<string, any> = {}
+
       for (const group of groups) {
         const {
           property,
@@ -616,6 +633,7 @@ export class NotionAPI {
 
           const isUncategorizedValue = value === undefined
           const isDateValue = value?.range
+
           // TODO: review dates reducers
           const queryLabel = isUncategorizedValue
             ? 'uncategorized'
@@ -652,6 +670,7 @@ export class NotionAPI {
       }
 
       const reducerLabel = isBoardType ? 'board_columns' : `${type}_groups`
+
       loader = {
         type: 'reducer',
         reducers: {
@@ -701,6 +720,7 @@ export class NotionAPI {
     // }
 
     const headers: any = {}
+
     if (spaceId) {
       headers['x-notion-space-id'] = spaceId
     }
@@ -890,6 +910,7 @@ export class NotionAPI {
     // has opted out.
     const retry =
       ofetchOptions?.retry ?? this._ofetchOptions?.retry ?? defaultMaxRetries
+
     const maxRetries = typeof retry === 'number' ? retry : defaultMaxRetries
 
     const res = ofetch(url, {
@@ -903,6 +924,7 @@ export class NotionAPI {
       headers,
       retry
     })
+
     return res
   }
 }

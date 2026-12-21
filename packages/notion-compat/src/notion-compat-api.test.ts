@@ -29,6 +29,7 @@ for (const pageId of testPageIds) {
 
     if (debug) {
       await fs.writeFile(`${pageId}.json`, JSON.stringify(page, null, 2))
+
       await fs.writeFile(
         `${pageId}.compat.json`,
         JSON.stringify(compatPage, null, 2)

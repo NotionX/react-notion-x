@@ -27,6 +27,7 @@ export function convertBlock({
   }
 
   const block = partialBlock as types.Block
+
   if (!block.type) {
     return compatBlock as notion.Block
   }
@@ -36,10 +37,12 @@ export function convertBlock({
   compatBlock.type = block.type as any // TODO
   compatBlock.created_time = convertTime(block.created_time)
   compatBlock.last_edited_time = convertTime(block.last_edited_time)
+
   if (block.created_by) {
     compatBlock.created_by_table = `notion_${block.created_by.object}`
     compatBlock.created_by_id = block.created_by.id
   }
+
   compatBlock.last_edited_by_table = block.last_edited_by?.object
   compatBlock.last_edited_by_id = block.last_edited_by?.id
   compatBlock.alive = block.archived !== true
@@ -51,6 +54,7 @@ export function convertBlock({
       compatBlock.parent_id = parentId
 
       const parentBlock = blockMap?.[parentId] as types.Block
+
       if (parentBlock) {
         switch (parentBlock.type) {
           case 'child_database':
@@ -74,6 +78,7 @@ export function convertBlock({
   }
 
   const blockDetails: any = block[block.type as keyof types.Block]
+
   if (blockDetails) {
     if (blockDetails.rich_text) {
       compatBlock.properties.title = convertRichText(blockDetails.rich_text)
@@ -115,9 +120,11 @@ export function convertBlock({
   switch (block.type) {
     case 'paragraph':
       compatBlock.type = 'text'
+
       if (!block.paragraph?.rich_text?.length) {
         delete compatBlock.properties
       }
+
       break
 
     case 'heading_1':
@@ -152,6 +159,7 @@ export function convertBlock({
       if (block.to_do?.checked) {
         compatBlock.properties.checked = [['Yes']]
       }
+
       break
 
     case 'toggle':
@@ -162,6 +170,7 @@ export function convertBlock({
       if (block.code.language) {
         compatBlock.properties.language = [[block.code.language]]
       }
+
       break
 
     case 'callout':
@@ -202,16 +211,19 @@ export function convertBlock({
           block.bookmark.caption
         )
       }
+
       break
 
     case 'link_to_page':
       compatBlock.type = 'alias'
+
       switch (block.link_to_page?.type) {
         case 'page_id':
           compatBlock.format.alias_pointer = {
             id: block.link_to_page.page_id,
             table: 'block'
           }
+
           break
 
         case 'database_id':
@@ -219,8 +231,10 @@ export function convertBlock({
             id: block.link_to_page.database_id,
             table: 'table'
           }
+
           break
       }
+
       break
 
     case 'child_page':
@@ -228,6 +242,7 @@ export function convertBlock({
 
       if (pageMap) {
         const page = pageMap[block.id] as types.Page
+
         if (page) {
           if (page.properties.title) {
             compatBlock.properties.title = convertRichText(
@@ -301,6 +316,7 @@ export function convertBlock({
       if (block.synced_block.synced_from) {
         // TODO: handle block.synced_block.synced_from.type for non-block types
         compatBlock.type = 'transclusion_reference'
+
         compatBlock.format.transclusion_reference_pointer = {
           id: block.synced_block.synced_from.block_id,
           table: 'block'
@@ -308,12 +324,14 @@ export function convertBlock({
       } else {
         compatBlock.type = 'transclusion_container'
       }
+
       break
 
     case 'equation':
       if (block.equation?.expression) {
         compatBlock.properties.title = [[block.equation.expression]]
       }
+
       break
 
     case 'child_database':
@@ -327,6 +345,7 @@ export function convertBlock({
           { length: blockDetails.table_width },
           (_, i) => '' + i
         )
+
         compatBlock.format.table_block_column_format =
           compatBlock.format.table_block_column_order.map((order: any) => {
             return {
@@ -338,13 +357,16 @@ export function convertBlock({
             }
           })
       }
+
       if (blockDetails.has_column_header) {
         compatBlock.format.table_block_column_header =
           blockDetails.has_column_header
       }
+
       if (blockDetails.has_row_header) {
         compatBlock.format.table_block_row_header = blockDetails.has_row_header
       }
+
       break
 
     case 'table_row':
@@ -381,6 +403,7 @@ export function convertBlock({
       } catch {
         // ignore invalid urls
       }
+
       break
 
     case 'embed': {
@@ -452,6 +475,7 @@ export function convertBlock({
                 u.pathname = `/embed${u.pathname}`
                 compatBlock.format.display_source = u.toString()
               }
+
               break
 
             case 'soundcloud.com':
@@ -462,6 +486,7 @@ export function convertBlock({
           // ignore invalid urls
         }
       }
+
       break
     }
 
@@ -478,6 +503,7 @@ export function convertBlock({
           )
         }
       }
+
       break
 
     case 'audio':
