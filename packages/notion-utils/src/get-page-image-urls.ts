@@ -18,6 +18,7 @@ export const getPageImageUrls = (
   }
 ): string[] => {
   const blockIds = Object.keys(recordMap.block)
+
   const imageUrls: string[] = blockIds
     .flatMap((blockId) => {
       const block = getBlockValue(recordMap.block[blockId])
@@ -63,6 +64,7 @@ export const getPageImageUrls = (
         }
 
         const pageIcon = getBlockIcon(block, recordMap)
+
         if (pageIcon && isUrl(pageIcon)) {
           images.push({
             block,

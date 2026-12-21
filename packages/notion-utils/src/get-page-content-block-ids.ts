@@ -20,6 +20,7 @@ export const getPageContentBlockIds = (
     if (!block) return
 
     const { content, type, properties, format } = block
+
     if (properties) {
       // TODO: this needs some love, especially for resolving relation properties
       // see this collection_view_page for an example: 8a586d253f984b85b48254da84465d23
@@ -29,6 +30,7 @@ export const getPageContentBlockIds = (
 
         for (const d of p) {
           const value = d?.[0]?.[1]?.[0]
+
           if (value?.[0] === 'p' && value[1]) {
             addContentBlocks(value[1])
           }
@@ -45,11 +47,13 @@ export const getPageContentBlockIds = (
 
     if (format) {
       const referenceId = format.transclusion_reference_pointer?.id
+
       if (referenceId) {
         addContentBlocks(referenceId)
       }
 
       const aliasId = (format as any).alias_pointer?.id
+
       if (aliasId) {
         addContentBlocks(aliasId)
       }

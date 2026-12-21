@@ -26,6 +26,7 @@ export type RichText = Extract<
   Block,
   { type: 'paragraph' }
 >['paragraph']['rich_text']
+
 export type RichTextItem = ArrayElement<RichText>
 
 export type PageMap = Record<string, PartialPage>

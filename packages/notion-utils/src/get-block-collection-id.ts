@@ -1,4 +1,4 @@
-import { type Block, type ExtendedRecordMap } from 'notion-types'
+import type { Block, ExtendedRecordMap } from 'notion-types'
 
 import { getBlockValue } from './get-block-value'
 
@@ -15,6 +15,7 @@ export function getBlockCollectionId(
   }
 
   const collectionViewId = (block as any)?.view_ids?.[0]
+
   if (collectionViewId) {
     const collectionView = getBlockValue(
       recordMap.collection_view?.[collectionViewId]

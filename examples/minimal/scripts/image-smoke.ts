@@ -14,6 +14,7 @@ import {
 } from '../lib/image-regression'
 
 const packageDirectory = fileURLToPath(new URL('..', import.meta.url))
+
 const nextBin = fileURLToPath(
   new URL('../node_modules/next/dist/bin/next', import.meta.url)
 )
@@ -21,6 +22,7 @@ const nextBin = fileURLToPath(
 const getAvailablePort = async (): Promise<number> => {
   const listener = net.createServer()
   listener.unref()
+
   await new Promise<void>((resolve, reject) => {
     listener.once('error', reject)
     listener.listen(0, '127.0.0.1', resolve)
@@ -28,9 +30,11 @@ const getAvailablePort = async (): Promise<number> => {
 
   const address = listener.address()
   assert(address && typeof address !== 'string')
+
   await new Promise<void>((resolve, reject) =>
     listener.close((error) => (error ? reject(error) : resolve()))
   )
+
   return address.port
 }
 
@@ -45,6 +49,7 @@ const getImageSources = (html: string): string[] =>
     Array.from(image.matchAll(/\b(src|srcset)="([^"]+)"/gi)).flatMap(
       ([, name, attribute]) => {
         const decodedAttribute = decodeHtmlAttribute(attribute!)
+
         return name!.toLowerCase() === 'src'
           ? [decodedAttribute]
           : decodedAttribute
@@ -58,9 +63,11 @@ const getImageSources = (html: string): string[] =>
 const unwrapNextImageSource = (source: string, origin: string): string => {
   try {
     const url = new URL(source, origin)
+
     if (url.origin === origin && url.pathname === '/_next/image') {
       return url.searchParams.get('url') ?? source
     }
+
     return url.toString()
   } catch {
     return source
@@ -71,6 +78,7 @@ const getNextData = (html: string): any => {
   const match = html.match(
     /<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/
   )
+
   assert(match, 'Expected the minimal example to serialize __NEXT_DATA__')
   return JSON.parse(match[1]!)
 }
@@ -83,6 +91,7 @@ const getNotionProxyImages = (
   for (const imageSource of new Set(imageSources)) {
     try {
       const url = new URL(imageSource)
+
       if (isNotionHost(url.hostname) && url.pathname.startsWith('/image/')) {
         images.push({
           source: decodeURIComponent(url.pathname.slice('/image/'.length)),
@@ -112,6 +121,7 @@ const waitForServer = async (url: string, server: ReturnType<typeof spawn>) => {
       const response = await fetch(url, {
         signal: AbortSignal.timeout(2_000)
       })
+
       if (response.ok) {
         return response
       }
@@ -131,10 +141,12 @@ const stopServer = async (server: ReturnType<typeof spawn>) => {
   }
 
   server.kill('SIGTERM')
+
   await Promise.race([
     once(server, 'exit'),
     setTimeout(5_000, undefined, { ref: false })
   ])
+
   if (server.exitCode === null) {
     server.kill('SIGKILL')
     await once(server, 'exit')
@@ -144,6 +156,7 @@ const stopServer = async (server: ReturnType<typeof spawn>) => {
 const port = await getAvailablePort()
 const origin = `http://127.0.0.1:${port}`
 let serverOutput = ''
+
 const server = spawn(
   process.execPath,
   [nextBin, 'start', '--hostname', '127.0.0.1', '--port', String(port)],
@@ -153,6 +166,7 @@ const server = spawn(
     stdio: ['ignore', 'pipe', 'pipe']
   }
 )
+
 for (const stream of [server.stdout, server.stderr]) {
   stream.on('data', (chunk) => {
     serverOutput = `${serverOutput}${chunk}`.slice(-8_000)
@@ -161,27 +175,33 @@ for (const stream of [server.stdout, server.stderr]) {
 
 try {
   const pageResponse = await waitForServer(origin, server)
+
   const regressionResponse = await fetch(`${origin}/image-regression`, {
     signal: AbortSignal.timeout(10_000)
   })
+
   assert.equal(regressionResponse.ok, true, 'Image regression page must render')
 
   const pages = await Promise.all([
     pageResponse.text(),
     regressionResponse.text()
   ])
+
   const signedUrls = pages.flatMap((html) =>
     Object.values(
       getNextData(html).props?.pageProps?.recordMap?.signed_urls ?? {}
     ).filter((url): url is string => typeof url === 'string')
   )
+
   const temporarySignedUrls = signedUrls.filter((url) =>
     temporarySigningParameters.test(url)
   )
+
   assert(
     temporarySignedUrls.length > 0,
     'Expected temporary signed URLs in the cached record maps'
   )
+
   assert(
     temporarySignedUrls.some((url) => {
       try {
@@ -195,9 +215,11 @@ try {
 
   const imageSources = pages.flatMap(getImageSources)
   assert(imageSources.length > 0, 'Expected rendered image elements')
+
   const upstreamImageSources = imageSources.map((source) =>
     unwrapNextImageSource(source, origin)
   )
+
   const notionProxyImages = getNotionProxyImages(upstreamImageSources)
   assert(notionProxyImages.length > 0, 'Expected Notion proxy image URLs')
 
@@ -218,6 +240,7 @@ try {
       notionImageProxyOrigin,
       'Rendered Notion images must use the working app.notion.com proxy'
     )
+
     assert.equal(url.searchParams.get('table'), 'block')
     assert(url.searchParams.get('id'), 'Expected an image owner ID')
     assert.equal(url.searchParams.get('cache'), 'v2')
@@ -245,6 +268,7 @@ try {
         candidate.source === source &&
         candidate.url.searchParams.get('id') === ownerId
     )
+
     assert(image, `Expected the ${description}`)
     return image
   })
@@ -259,15 +283,18 @@ try {
       const optimizerResponse = await fetch(optimizerUrl, {
         signal: AbortSignal.timeout(30_000)
       })
+
       assert.equal(
         optimizerResponse.ok,
         true,
         `Next image optimizer returned ${optimizerResponse.status}`
       )
+
       assert.match(
         optimizerResponse.headers.get('content-type') ?? '',
         /^image\//
       )
+
       assert((await optimizerResponse.arrayBuffer()).byteLength > 0)
     })
   )
@@ -279,6 +306,7 @@ try {
   if (serverOutput) {
     console.error(serverOutput)
   }
+
   throw err
 } finally {
   await stopServer(server)

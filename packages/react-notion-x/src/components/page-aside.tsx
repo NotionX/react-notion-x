@@ -24,6 +24,7 @@ export function PageAside({
   className?: string
 }) {
   const throttleMs = 100
+
   const actionSectionScrollSpy = React.useMemo(
     () =>
       throttle(() => {

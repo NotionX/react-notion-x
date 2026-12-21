@@ -13,6 +13,7 @@ const qs = (params: Record<string, string>) => {
 type ImageType = 'jpg' | 'webp'
 
 const resolutions = [120, 320, 480, 640, 1280] as const
+
 type VideoResolution = (typeof resolutions)[number]
 
 const resolutionMap: Record<VideoResolution, string> = {
@@ -72,6 +73,7 @@ export function LiteYouTubeEmbed({
   className?: string
 }) {
   const muteParam = mute || defaultPlay ? '1' : '0' // Default play must be muted
+
   const queryString = React.useMemo(
     () => qs({ autoplay: '1', mute: muteParam, ...params }),
     [muteParam, params]

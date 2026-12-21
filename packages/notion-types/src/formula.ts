@@ -1,4 +1,4 @@
-import { type PropertyID } from './core'
+import type { PropertyID } from './core'
 
 // @see https://www.notion.vip/formulas/
 
@@ -19,6 +19,7 @@ export type FormulaValueType =
   | FormulaConstantType
 
 export type FormulaResult = string | number | boolean | Date
+
 export type FormulaResultType =
   | 'text'
   | 'number'

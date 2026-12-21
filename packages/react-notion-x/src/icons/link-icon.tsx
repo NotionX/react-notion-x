@@ -2,6 +2,7 @@ import React from 'react'
 
 export function LinkIcon(props: any) {
   const { className, ...rest } = props
+
   return (
     <svg
       className={className}

@@ -1,4 +1,4 @@
-import { type Block } from 'notion-types'
+import type { Block } from 'notion-types'
 import { describe, expect, test } from 'vitest'
 
 import {
@@ -13,6 +13,7 @@ import {
 
 const legacySource =
   'https://s3-us-west-2.amazonaws.com/secure.notion-static.com/file-id/image.png'
+
 const signedSource =
   'https://file.notion.com/f/f/space-id/file-id/image.png?table=block&id=block-id&spaceId=space-id&expirationTimestamp=4102444800000&signature=signature'
 
@@ -39,6 +40,7 @@ describe('defaultMapImageUrl', () => {
     const mappedUrl = new URL(defaultMapImageUrl(expiredSource, imageBlock)!)
 
     expect(mappedUrl.origin).toBe('https://app.notion.com')
+
     expect(decodeURIComponent(mappedUrl.pathname.slice('/image/'.length))).toBe(
       'attachment:file-id:image.png'
     )
@@ -53,6 +55,7 @@ describe('defaultMapImageUrl', () => {
 
   test('removes legacy S3 signatures when their expiry is unknown', () => {
     const signedLegacySource = `${legacySource}?X-Amz-Credential=credential&X-Amz-Signature=signature`
+
     const mappedUrl = new URL(
       defaultMapImageUrl(signedLegacySource, imageBlock)!
     )
@@ -64,6 +67,7 @@ describe('defaultMapImageUrl', () => {
 
   test('removes expired temporary signatures from legacy S3 URLs', () => {
     const signedLegacySource = `${legacySource}?X-Amz-Date=20200101T000000Z&X-Amz-Expires=60&X-Amz-Credential=credential&X-Amz-Signature=signature`
+
     const mappedUrl = new URL(
       defaultMapImageUrl(signedLegacySource, imageBlock)!
     )
@@ -77,9 +81,11 @@ describe('defaultMapImageUrl', () => {
     const mappedUrl = new URL(defaultMapImageUrl(legacySource, imageBlock)!)
 
     expect(mappedUrl.origin).toBe('https://app.notion.com')
+
     expect(decodeURIComponent(mappedUrl.pathname.slice('/image/'.length))).toBe(
       legacySource
     )
+
     expect(mappedUrl.searchParams.get('table')).toBe('block')
     expect(mappedUrl.searchParams.get('id')).toBe(imageBlock.id)
     expect(mappedUrl.searchParams.get('cache')).toBe('v2')
@@ -170,6 +176,7 @@ describe('Notion file URL helpers', () => {
     const proxyUrl = `https://www.notion.so/image/${encodeURIComponent(
       signedSource
     )}?table=block&id=${imageBlock.id}&cache=v2`
+
     const refreshedSignedSource = signedSource.replace(
       'signature=signature',
       'signature=refreshed'
@@ -185,6 +192,7 @@ describe('Notion file URL helpers', () => {
   test('does not use a page cover signature for its icon', () => {
     const cover = 'attachment:cover-id:cover.png'
     const icon = 'attachment:icon-id:icon.png'
+
     const pageBlock = {
       id: 'page-id',
       type: 'page',
@@ -245,6 +253,7 @@ describe('Notion file URL expiration', () => {
   test('recognizes expiration inside a Notion image proxy', () => {
     const expiredSource =
       'https://img.notionusercontent.com/image?exp=1&sig=expired'
+
     const proxyUrl = `https://www.notion.so/image/${encodeURIComponent(
       expiredSource
     )}?table=block&id=${imageBlock.id}`
@@ -256,6 +265,7 @@ describe('Notion file URL expiration', () => {
   test('does not let a future outer expiry mask an expired proxy source', () => {
     const expiredSource =
       'https://img.notionusercontent.com/image?exp=1&sig=expired'
+
     const proxyUrl = `https://app.notion.com/image/${encodeURIComponent(
       expiredSource
     )}?exp=4102444800&table=block&id=${imageBlock.id}`
@@ -266,10 +276,12 @@ describe('Notion file URL expiration', () => {
   test('uses only sufficiently fresh private signatures', () => {
     const source = 'attachment:file-id:image.png'
     const currentTime = Date.now()
+
     const signedUrl = (expirationTimestamp: number) =>
       `https://file.notion.com/f/f/space-id/file-id/image.png?expirationTimestamp=${expirationTimestamp}&signature=value`
 
     const freshSignedUrl = signedUrl(currentTime + 3_600_000)
+
     expect(
       resolveDefaultImageUrl(source, imageBlock, {
         isPublic: false,
@@ -306,12 +318,14 @@ describe('Notion file URL expiration', () => {
   test('canonicalizes a future-valid public image CDN URL', () => {
     const source =
       'https://img.notionusercontent.com/s3/prod-files-secure%2Fspace-id%2Ffile-id%2Fimage.png/size/w=2000?exp=4102444800&sig=fresh'
+
     const resolvedUrl = resolveDefaultImageUrl(source, imageBlock, {
       isPublic: true,
       signedUrls: {}
     })
 
     expect(resolvedUrl).toBeDefined()
+
     expect(
       decodeURIComponent(new URL(resolvedUrl!).pathname.slice('/image/'.length))
     ).toBe('attachment:file-id:image.png')

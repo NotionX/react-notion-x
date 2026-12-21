@@ -1,10 +1,10 @@
 import { Client } from '@notionhq/client'
 import { NotionAPI } from 'notion-client'
 import { NotionCompatAPI } from 'notion-compat'
-import {
-  type ExtendedRecordMap,
-  type SearchParams,
-  type SearchResults
+import type {
+  ExtendedRecordMap,
+  SearchParams,
+  SearchResults
 } from 'notion-types'
 
 import { previewImagesEnabled, useOfficialNotionAPI } from './config'

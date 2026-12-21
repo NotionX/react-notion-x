@@ -1,4 +1,4 @@
-import { type BaseContentBlock, type Block } from 'notion-types'
+import type { BaseContentBlock, Block } from 'notion-types'
 import { parsePageId } from 'notion-utils'
 
 import { useNotionContext } from '..'
@@ -19,12 +19,15 @@ export function AssetWrapper({
   const { components, mapPageUrl, rootDomain, zoom } = useNotionContext()
 
   let isURL = false
+
   if (block.type === 'image') {
     const caption: string | undefined = value?.properties?.caption?.[0]?.[0]
+
     if (caption) {
       const id = parsePageId(caption, { uuid: true })
 
       const isPage = caption.charAt(0) === '/' && id
+
       if (isPage || isValidURL(caption)) {
         isURL = true
       }
@@ -88,6 +91,7 @@ function isValidURL(str: string) {
       '(\\#[-a-z\\d_]*)?$',
     'i'
   )
+
   return !!pattern.test(str)
 }
 

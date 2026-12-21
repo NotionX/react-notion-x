@@ -23,6 +23,7 @@ export const wrapNextImage = (NextImage: any): React.FC<any> => {
       width > 0 &&
       typeof height === 'number' &&
       height > 0
+
     const shouldFill = fill ?? !hasIntrinsicSize
     const shouldPreload = preload ?? priority
 

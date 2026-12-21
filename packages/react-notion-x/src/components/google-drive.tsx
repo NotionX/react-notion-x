@@ -1,4 +1,4 @@
-import { type GoogleDriveBlock } from 'notion-types'
+import type { GoogleDriveBlock } from 'notion-types'
 
 import { useNotionContext } from '../context'
 import { cs } from '../utils'

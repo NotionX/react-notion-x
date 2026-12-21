@@ -1,4 +1,4 @@
-import { type ExtendedRecordMap, type PageMap } from 'notion-types'
+import type { ExtendedRecordMap, PageMap } from 'notion-types'
 import PQueue from 'p-queue'
 
 import { getBlockValue } from './get-block-value'
@@ -63,6 +63,7 @@ export async function getAllPagesInSpace(
           }
 
           const page = await getPage(pageId)
+
           if (!page) {
             return
           }
@@ -134,6 +135,7 @@ export async function getAllPagesInSpace(
             err.statusCode,
             err.message
           )
+
           pages[pageId] = null
         }
 

@@ -1,4 +1,4 @@
-import { type BaseContentBlock, type Block } from 'notion-types'
+import type { BaseContentBlock, Block } from 'notion-types'
 import { getSignedFileUrl, getTextContent } from 'notion-utils'
 
 import { useNotionContext } from '../context'
@@ -127,6 +127,7 @@ export function Asset({
   }
 
   const originalSource = block.properties?.source?.[0]?.[0]
+
   // Image sources are mapped through Notion's stable proxy below. Other asset
   // types still need the temporary download URL returned by the unofficial API.
   const source =
@@ -219,6 +220,7 @@ export function Asset({
 
         if (youtubeVideoId) {
           const params = getUrlParams(src)
+
           content = (
             <LiteYouTubeEmbed
               id={youtubeVideoId}

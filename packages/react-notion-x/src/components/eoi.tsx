@@ -1,4 +1,4 @@
-import { type Block } from 'notion-types'
+import type { Block } from 'notion-types'
 
 import { useNotionContext } from '../context'
 import SvgTypeGitHub from '../icons/type-github'
@@ -17,24 +17,29 @@ export function EOI({
 }) {
   const { components } = useNotionContext()
   const { original_url, attributes, domain } = block?.format || {}
+
   if (!original_url || !attributes) {
     return null
   }
 
   const title = attributes.find((attr: any) => attr.id === 'title')?.values[0]
   let owner = attributes.find((attr: any) => attr.id === 'owner')?.values[0]
+
   const lastUpdatedAt = attributes.find((attr: any) => attr.id === 'updated_at')
     ?.values[0]
+
   const lastUpdated = lastUpdatedAt ? formatNotionDateTime(lastUpdatedAt) : null
   let externalImage: React.ReactNode
 
   switch (domain) {
     case 'github.com':
       externalImage = <SvgTypeGitHub />
+
       if (owner) {
         const parts = owner.split('/')
         owner = parts.at(-1)
       }
+
       break
 
     default:

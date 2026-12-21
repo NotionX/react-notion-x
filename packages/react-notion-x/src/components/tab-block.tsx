@@ -45,6 +45,7 @@ export function TabBlock(props: TabBlockProps) {
     if (list) ro.observe(list)
 
     window.addEventListener('resize', updateTabScrollFades)
+
     return () => {
       ro.disconnect()
       window.removeEventListener('resize', updateTabScrollFades)
@@ -60,7 +61,9 @@ export function TabBlock(props: TabBlockProps) {
     const b = getBlockValue(recordMap.block[childBlockId]) as
       | types.Block
       | undefined
+
     if (!b) return null
+
     return (
       <Block key={childBlockId} {...forwardProps} block={b} level={lvl}>
         {b.content?.map((cid) => renderSubtree(cid, lvl + 1))}
@@ -74,9 +77,11 @@ export function TabBlock(props: TabBlockProps) {
 
   const safeIndex = Math.min(activeIndex, tabIds.length - 1)
   const activeTabId = tabIds[safeIndex]
+
   if (!activeTabId) {
     return <div className={cs('notion-tab-block', 'notion-blank', blockId)} />
   }
+
   const activeTabBlock = getBlockValue(recordMap.block[activeTabId])
   const panelBlocks = activeTabBlock?.content ?? []
 
@@ -103,11 +108,14 @@ export function TabBlock(props: TabBlockProps) {
               >
                 {tabIds.map((tabId, i) => {
                   const tabLabelBlock = getBlockValue(recordMap.block[tabId])
+
                   const rawTitle = tabLabelBlock
                     ? getTextContent(tabLabelBlock.properties?.title)
                     : ''
+
                   const label =
                     rawTitle.trim() !== '' ? rawTitle : `Tab ${i + 1}`
+
                   const isSelected = i === safeIndex
 
                   return (

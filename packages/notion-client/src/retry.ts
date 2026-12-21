@@ -1,4 +1,4 @@
-import { type FetchContext } from 'ofetch'
+import type { FetchContext } from 'ofetch'
 
 /**
  * Default number of times to retry failed Notion API requests.
@@ -61,11 +61,13 @@ export function parseRetryAfter(
   if (!retryAfter) return undefined
 
   const seconds = Number.parseFloat(retryAfter)
+
   if (Number.isFinite(seconds)) {
     return Math.max(0, seconds * 1000)
   }
 
   const date = Date.parse(retryAfter)
+
   if (!Number.isNaN(date)) {
     return Math.max(0, date - Date.now())
   }
@@ -87,6 +89,7 @@ export function getServerSuggestedDelay(
   response: FetchContext['response']
 ): number | undefined {
   const retryAfter = parseRetryAfter(response?.headers?.get('retry-after'))
+
   if (retryAfter !== undefined) {
     return Math.min(retryAfter, maxServerSuggestedDelayMs)
   }
@@ -95,6 +98,7 @@ export function getServerSuggestedDelay(
   // served by the edge are HTML, in which case `_data` is a string.
   const data = (response as any)?._data
   const hint = data?.clientData?.retryAfter
+
   if (typeof hint === 'number' && Number.isFinite(hint) && hint >= 0) {
     return Math.min(hint * 1000, maxServerSuggestedDelayMs)
   }
@@ -132,6 +136,7 @@ export function getRetryDelay(
     const cooldown = Math.round(
       rateLimitCooldownMs + Math.random() * rateLimitJitterMs
     )
+
     return suggested === undefined ? cooldown : Math.max(suggested, cooldown)
   }
 
@@ -145,6 +150,7 @@ export function getRetryDelay(
     typeof context.options.retry === 'number'
       ? context.options.retry
       : maxRetries
+
   const attempt = Math.max(0, Math.min(maxRetries - retriesRemaining, 16))
   const delay = Math.min(initialRetryDelayMs * 2 ** attempt, maxRetryDelayMs)
 

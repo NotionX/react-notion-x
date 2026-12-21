@@ -2,7 +2,7 @@ import { getBlockValue } from 'notion-utils'
 import React from 'react'
 
 import { useNotionContext } from '../context'
-import { type CollectionViewProps } from '../types'
+import type { CollectionViewProps } from '../types'
 import { cs } from '../utils'
 import { CollectionColumnTitle } from './collection-column-title'
 import { CollectionGroup } from './collection-group'
@@ -88,6 +88,7 @@ function Table({
 
   const showLoadMore =
     shouldLimit && !isExpanded && (blockIds?.length || 0) > loadLimit
+
   const visibleBlockIds = showLoadMore
     ? blockIds?.slice(0, loadLimit)
     : blockIds

@@ -1,4 +1,4 @@
-import { type Color, type Decoration, type ID, type Role } from './core'
+import type { Color, Decoration, ID, Role } from './core'
 
 export type BlockType =
   | 'page'
@@ -225,6 +225,7 @@ export interface SubSubHeaderBlock extends BaseTextBlock {
     toggleable?: boolean
   }
 }
+
 export interface Header4HeaderBlock extends BaseTextBlock {
   type: 'header_4'
   format?: {

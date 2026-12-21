@@ -29,6 +29,7 @@ export function TableCellTooltip({
       const cell = (e.target as HTMLElement).closest?.(
         '.notion-table-cell-nowrap'
       ) as HTMLElement | null
+
       if (!cell) return
 
       // Don't show tooltip for URL cells — they have their own abbreviated display
@@ -43,6 +44,7 @@ export function TableCellTooltip({
         const selectItem = cell.querySelector(
           '.notion-property-select-item, .notion-property-multi_select-item'
         ) as HTMLElement | null
+
         if (selectItem && selectItem.scrollWidth > selectItem.clientWidth) {
           isTruncated = true
           tooltipEl = selectItem
@@ -64,6 +66,7 @@ export function TableCellTooltip({
       const cell = (e.target as HTMLElement).closest?.(
         '.notion-table-cell-nowrap'
       )
+
       if (!cell) return
 
       // Small delay to prevent flicker when moving between cells
@@ -78,6 +81,7 @@ export function TableCellTooltip({
     return () => {
       tableEl.removeEventListener('mouseenter', handleMouseEnter, true)
       tableEl.removeEventListener('mouseleave', handleMouseLeave, true)
+
       if (hideTimeout.current) {
         clearTimeout(hideTimeout.current)
       }

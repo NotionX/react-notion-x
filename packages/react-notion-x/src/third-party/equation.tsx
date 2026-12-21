@@ -1,5 +1,5 @@
 import Katex from '@matejmazur/react-katex'
-import { type EquationBlock } from 'notion-types'
+import type { EquationBlock } from 'notion-types'
 import { getBlockTitle } from 'notion-utils'
 
 import { useNotionContext } from '../context'

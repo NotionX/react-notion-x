@@ -1,4 +1,4 @@
-import { type Block, type ExtendedRecordMap } from 'notion-types'
+import type { Block, ExtendedRecordMap } from 'notion-types'
 
 import { idToUuid } from './id-to-uuid'
 
@@ -48,6 +48,7 @@ const getNotionImageCdnAttachmentSource = (url: URL): string | undefined => {
   }
 
   const match = /^\/s3\/([^/]+)\/size(?:\/|$)/.exec(url.pathname)
+
   if (!match) {
     return undefined
   }
@@ -56,6 +57,7 @@ const getNotionImageCdnAttachmentSource = (url: URL): string | undefined => {
     const [bucket, spaceId, fileId, ...filenameParts] = decodeURIComponent(
       match[1]!
     ).split('/')
+
     const filename = filenameParts.join('/')
 
     if (
@@ -87,11 +89,13 @@ const hasNotionFileSignature = (url: URL): boolean =>
 const isNotionSignedFileUrlImpl = (url: string, depth: number): boolean => {
   try {
     const parsedUrl = new URL(url)
+
     if (hasNotionFileSignature(parsedUrl)) {
       return true
     }
 
     const proxiedUrl = getNotionImageProxySource(parsedUrl)
+
     return Boolean(
       depth < 5 &&
       proxiedUrl &&
@@ -110,6 +114,7 @@ export const isNotionSignedFileUrl = (url: string): boolean =>
 const getAwsSignatureExpiration = (url: URL): number | undefined => {
   const expires = Number(url.searchParams.get('X-Amz-Expires'))
   const date = url.searchParams.get('X-Amz-Date')
+
   const dateMatch = date?.match(
     /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/
   )
@@ -119,6 +124,7 @@ const getAwsSignatureExpiration = (url: URL): number | undefined => {
   }
 
   const [, year, month, day, hour, minute, second] = dateMatch
+
   const startedAt = Date.UTC(
     Number(year),
     Number(month) - 1,
@@ -129,6 +135,7 @@ const getAwsSignatureExpiration = (url: URL): number | undefined => {
   )
 
   const parsedDate = new Date(startedAt)
+
   if (
     parsedDate.getUTCFullYear() !== Number(year) ||
     parsedDate.getUTCMonth() !== Number(month) - 1 ||
@@ -149,6 +156,7 @@ const getNotionImageTokenExpiration = (url: URL): number | undefined => {
   }
 
   const payload = url.searchParams.get('tok')?.split('.')[1]
+
   if (!payload) {
     return undefined
   }
@@ -158,10 +166,13 @@ const getNotionImageTokenExpiration = (url: URL): number | undefined => {
       .replaceAll('-', '+')
       .replaceAll('_', '/')
       .padEnd(Math.ceil(payload.length / 4) * 4, '=')
+
     const claims: unknown = JSON.parse(globalThis.atob(base64))
+
     if (!claims || typeof claims !== 'object') {
       return undefined
     }
+
     const expiration = Number((claims as { exp?: unknown }).exp)
 
     return Number.isFinite(expiration) && expiration > 0
@@ -179,6 +190,7 @@ const isNotionFileUrlExpiredImpl = (
 ): boolean => {
   try {
     const parsedUrl = new URL(url)
+
     let expirationTimestamp = Number(
       parsedUrl.searchParams.get('expirationTimestamp')
     )
@@ -187,12 +199,14 @@ const isNotionFileUrlExpiredImpl = (
       if (expirationTimestamp < 1_000_000_000_000) {
         expirationTimestamp *= 1000
       }
+
       if (expirationTimestamp <= now) {
         return true
       }
     }
 
     const expires = Number(parsedUrl.searchParams.get('Expires'))
+
     if (Number.isFinite(expires) && expires > 0) {
       if (expires * 1000 <= now) {
         return true
@@ -200,6 +214,7 @@ const isNotionFileUrlExpiredImpl = (
     }
 
     const exp = Number(parsedUrl.searchParams.get('exp'))
+
     if (Number.isFinite(exp) && exp > 0) {
       if (exp * 1000 <= now) {
         return true
@@ -207,16 +222,19 @@ const isNotionFileUrlExpiredImpl = (
     }
 
     const tokenExpiration = getNotionImageTokenExpiration(parsedUrl)
+
     if (tokenExpiration !== undefined && tokenExpiration <= now) {
       return true
     }
 
     const awsExpiration = getAwsSignatureExpiration(parsedUrl)
+
     if (awsExpiration !== undefined && awsExpiration <= now) {
       return true
     }
 
     const proxiedUrl = getNotionImageProxySource(parsedUrl)
+
     return Boolean(
       depth < 5 &&
       proxiedUrl &&
@@ -242,6 +260,7 @@ const getAttachmentSource = (url: URL): string | undefined => {
   // Current Notion file URLs are temporary resolved URLs. Recover the stable
   // attachment source so it can be resolved again when a cached signature dies.
   const match = /^\/f\/f\/[^/]+\/([^/]+)\/(.+)$/.exec(url.pathname)
+
   if (!match) {
     return undefined
   }
@@ -263,6 +282,7 @@ export const getNotionFileUrl = (url: string): string | undefined => {
 
   try {
     const parsedUrl = new URL(url)
+
     if (
       notionFileHosts.has(parsedUrl.hostname.toLowerCase()) ||
       isLegacyNotionFileUrl(parsedUrl)
@@ -271,6 +291,7 @@ export const getNotionFileUrl = (url: string): string | undefined => {
     }
 
     const proxiedUrl = getNotionImageProxySource(parsedUrl)
+
     if (proxiedUrl && proxiedUrl !== url) {
       return getNotionFileUrl(proxiedUrl)
     }
@@ -293,12 +314,14 @@ export const getStableNotionFileSource = (url: string): string | undefined => {
   try {
     const parsedUrl = new URL(url)
     const attachmentSource = getAttachmentSource(parsedUrl)
+
     if (attachmentSource) {
       return attachmentSource
     }
 
     const imageCdnAttachmentSource =
       getNotionImageCdnAttachmentSource(parsedUrl)
+
     if (imageCdnAttachmentSource) {
       return imageCdnAttachmentSource
     }
@@ -310,6 +333,7 @@ export const getStableNotionFileSource = (url: string): string | undefined => {
     }
 
     const proxiedUrl = getNotionImageProxySource(parsedUrl)
+
     if (proxiedUrl && proxiedUrl !== url) {
       return getStableNotionFileSource(proxiedUrl)
     }
@@ -325,7 +349,9 @@ const getNotionImageUrl = (source: string, block: Block): string => {
     `/image/${encodeURIComponent(source)}`,
     notionImageProxyOrigin
   )
+
   let table = block.parent_table === 'space' ? 'block' : block.parent_table
+
   if (table === 'collection' || table === 'team') {
     table = 'block'
   }
@@ -359,10 +385,12 @@ export const getSignedFileUrl = (
 
   const rawNotionFileUrl = getNotionFileUrl(url)
   const stableNotionFileSource = getStableNotionFileSource(url)
+
   const signedUrl =
     signedUrls?.[url] ??
     signedUrls?.[rawNotionFileUrl ?? ''] ??
     signedUrls?.[stableNotionFileSource ?? '']
+
   if (signedUrl) {
     return signedUrl
   }
@@ -392,6 +420,7 @@ export const defaultMapImageUrl = (
   }
 
   let parsedUrl: URL | undefined
+
   try {
     parsedUrl = url.startsWith('/image/')
       ? new URL(url, notionImageProxyOrigin)
@@ -415,7 +444,9 @@ export const defaultMapImageUrl = (
   const proxiedSource = parsedUrl
     ? getNotionImageProxySource(parsedUrl)
     : undefined
+
   const notionFileUrl = getStableNotionFileSource(proxiedSource ?? url)
+
   if (notionFileUrl) {
     return getNotionImageUrl(notionFileUrl, block)
   }
@@ -453,6 +484,7 @@ export const resolveDefaultImageUrl = (
 ): string | undefined => {
   if (!isPublic) {
     const signedUrl = getSignedFileUrl(url, block, signedUrls)
+
     if (
       signedUrl &&
       isNotionSignedFileUrl(signedUrl) &&

@@ -10,6 +10,7 @@ export const normalizeUrl = memoize((url?: string) => {
 
   try {
     const u = new URL(url)
+
     const isNotionImageProxy =
       isNotionHost(u.hostname) && u.pathname.startsWith('/image/')
 

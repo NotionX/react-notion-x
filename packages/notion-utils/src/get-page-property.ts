@@ -1,8 +1,4 @@
-import {
-  type Block,
-  type DateFormat,
-  type ExtendedRecordMap
-} from 'notion-types'
+import type { Block, DateFormat, ExtendedRecordMap } from 'notion-types'
 
 import { getBlockValue } from './get-block-value'
 import { getTextContent } from './get-text-content'
@@ -40,6 +36,7 @@ export function getPageProperty(
 
     if (collection) {
       const propertyNameL = propertyName.toLowerCase()
+
       const propertyId = Object.keys(collection.schema).find(
         (key) => collection.schema[key]?.name?.toLowerCase() === propertyNameL
       )
@@ -49,6 +46,7 @@ export function getPageProperty(
       }
 
       const s = collection.schema[propertyId]
+
       if (!s) {
         return null
       }

@@ -1,5 +1,5 @@
 import mediumZoom from '@fisch0920/medium-zoom'
-import { type ExtendedRecordMap } from 'notion-types'
+import type { ExtendedRecordMap } from 'notion-types'
 import { getBlockValue } from 'notion-utils'
 import * as React from 'react'
 

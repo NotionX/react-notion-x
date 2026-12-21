@@ -27,6 +27,7 @@ export const parsePageId = (
   }
 
   const match2 = id.match(pageId2Re)
+
   if (match2) {
     return uuid ? match2[1] : match2[1]!.replaceAll('-', '')
   }

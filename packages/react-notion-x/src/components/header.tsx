@@ -5,7 +5,7 @@ import { useHotkeys } from 'react-hotkeys-hook'
 
 import { useNotionContext } from '../context'
 import { SearchIcon } from '../icons/search-icon'
-import { type SearchNotionFn } from '../types'
+import type { SearchNotionFn } from '../types'
 import { cs } from '../utils'
 import { PageIcon } from './page-icon'
 import { SearchDialog } from './search-dialog'
@@ -36,6 +36,7 @@ export function Breadcrumbs({
 
   const breadcrumbs = React.useMemo(() => {
     const tempBreadcrumbs = getPageBreadcrumbs(recordMap, block.id)
+
     if (rootOnly) {
       return [tempBreadcrumbs?.[0]].filter(Boolean)
     }
@@ -51,6 +52,7 @@ export function Breadcrumbs({
         }
 
         const pageLinkProps: any = {}
+
         const componentMap = {
           pageLink: components.PageLink
         }
@@ -97,9 +99,11 @@ export function Search({
 }) {
   const { searchNotion, rootPageId, isShowingSearch, onHideSearch } =
     useNotionContext()
+
   const onSearchNotion = search || searchNotion
 
   const [isSearchOpen, setIsSearchOpen] = React.useState(isShowingSearch)
+
   React.useEffect(() => {
     setIsSearchOpen(isShowingSearch)
   }, [isShowingSearch])
@@ -110,6 +114,7 @@ export function Search({
 
   const onCloseSearch = React.useCallback(() => {
     setIsSearchOpen(false)
+
     if (onHideSearch) {
       onHideSearch()
     }

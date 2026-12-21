@@ -16,6 +16,7 @@ export const getPageBreadcrumbs = (
 
   do {
     const block = getBlockValue(blockMap[currentPageId])
+
     if (!block) {
       break
     }

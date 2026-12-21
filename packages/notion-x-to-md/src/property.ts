@@ -51,14 +51,17 @@ export function renderCollectionProperty(
 
     case 'formula':
       if (!schema.formula) return ''
+
       try {
         const result = evalFormula(schema.formula, {
           schema: collection?.schema,
           properties: rowBlock.properties ?? {}
         })
+
         if (result instanceof Date) {
           return format(result, 'MMM d, yyyy hh:mm aa')
         }
+
         if (result === null || result === undefined) return ''
         return String(result)
       } catch {
@@ -71,9 +74,11 @@ export function renderCollectionProperty(
     case 'select':
     case 'multi_select': {
       const originalValues = (data?.[0]?.[0] || '').split(',')
+
       const values = originalValues.filter((value) =>
         schema.options?.some((option) => value === option.value)
       )
+
       return values.join(', ')
     }
 

@@ -47,6 +47,7 @@ export async function renderBlock(
         ]
           .filter(Boolean)
           .join(' ')
+
         return `[${title}](/${uuidToId(blockId)})\n`
       }
 
@@ -66,9 +67,11 @@ export async function renderBlock(
       const content = getTitle(block, recordMap)
       const children = await renderBlockChildren(block, recordMap, level + 1)
       if (!content && !children) return '\n'
+
       if (children) {
         return `${content}\n${prefixLines(children, '  ')}`
       }
+
       return `${content}\n`
     }
 
@@ -76,10 +79,12 @@ export async function renderBlock(
       const listNestingLevel = getListNestingLevel(block.id, recordMap.block)
       const indent = '  '.repeat(listNestingLevel)
       const content = `${indent}- ${getTitle(block, recordMap)}`
+
       if (block.content?.length) {
         const children = await renderBlockChildren(block, recordMap, level + 1)
         return `${content}\n${children}`
       }
+
       return content
     }
 
@@ -88,10 +93,12 @@ export async function renderBlock(
       const listNumber = getListNumber(block.id, recordMap.block)
       const indent = '   '.repeat(listNestingLevel)
       const content = `${indent}${listNumber}. ${getTitle(block, recordMap)}`
+
       if (block.content?.length) {
         const children = await renderBlockChildren(block, recordMap, level + 1)
         return `${content}\n${children}`
       }
+
       return content
     }
 
@@ -111,6 +118,7 @@ export async function renderBlock(
     case 'callout': {
       const content = getTitle(block, recordMap)
       const children = await renderBlockChildren(block, recordMap, level + 1)
+
       const title = [getIcon(block, recordMap), content]
         .filter(Boolean)
         .join(' ')
@@ -122,6 +130,7 @@ export async function renderBlock(
     case 'toggle': {
       const content = getTitle(block, recordMap)
       const children = await renderBlockChildren(block, recordMap, level + 1)
+
       return children
         ? `<details>\n<summary>${content}</summary>\n${children}\n</details>`
         : content
@@ -138,9 +147,11 @@ export async function renderBlock(
 
     case 'image': {
       const source = (block as any).properties?.source?.[0]?.[0]
+
       const caption = (block as any).properties?.caption
         ? getTextContent((block as any).properties.caption)
         : ''
+
       const url = defaultMapImageUrl(source, block) || source || ''
       return `![${caption}](${url})`
     }
@@ -176,8 +187,10 @@ export async function renderBlock(
     case 'tweet': {
       const src: string | undefined =
         recordMap.signed_urls?.[block.id] || block.properties?.source?.[0]?.[0]
+
       const id = src?.split('?')?.[0]?.split('/').pop()
       if (!id) return ''
+
       try {
         const tweet = await getTweet(id)
         if (!tweet) return ''
@@ -211,10 +224,13 @@ export async function renderBlock(
 
     case 'table': {
       const tableBlock = block as any
+
       const columnOrder: string[] =
         tableBlock.format?.table_block_column_order ?? []
+
       const hasColumnHeader: boolean =
         tableBlock.format?.table_block_column_header ?? false
+
       const rowIds: string[] = block.content ?? []
 
       if (rowIds.length === 0 || columnOrder.length === 0) return ''
@@ -225,6 +241,7 @@ export async function renderBlock(
           if (!rowRaw) return null
           const rowBlock = getBlockValue(rowRaw) as TableRowBlock | undefined
           if (!rowBlock) return null
+
           return columnOrder.map((colId) => {
             const cellDecs = (rowBlock as any).properties?.[colId] ?? []
             return decorationsToMarkdown(cellDecs, recordMap)
@@ -266,9 +283,11 @@ export async function renderBlock(
 
     case 'transclusion_reference': {
       const syncBlock = block
+
       const targetId =
         syncBlock.format?.copied_from_pointer?.id ??
         syncBlock?.format?.transclusion_reference_pointer?.id
+
       if (!targetId) return ''
       const targetBlock = getBlockValue(recordMap.block[targetId])
       if (!targetBlock?.content?.length) return ''
@@ -280,12 +299,15 @@ export async function renderBlock(
       const targetId = pageLink.format?.alias_pointer?.id
       if (!targetId) return ''
       const targetBlock = getBlockValue(recordMap.block[targetId])
+
       const title = targetBlock?.properties?.title
         ? getTextContent(targetBlock.properties.title)
         : targetId
+
       const pageTitle = [getIcon(block, recordMap), title]
         .filter(Boolean)
         .join(' ')
+
       return `[${pageTitle}](/${uuidToId(targetId)})\n`
     }
 
@@ -301,8 +323,10 @@ export async function renderBlock(
       if (!viewId) return ''
 
       const collectionView = getBlockValue(recordMap.collection_view?.[viewId])
+
       const collectionData =
         recordMap.collection_query?.[collectionId]?.[viewId]
+
       if (!collectionData) return ''
 
       const blockIds: string[] =
@@ -313,6 +337,7 @@ export async function renderBlock(
       if (blockIds.length === 0) return ''
 
       let properties: Array<{ property: string }>
+
       if (collectionView?.format?.table_properties) {
         properties = (collectionView.format.table_properties as any[]).filter(
           (p: any) => p.visible && collection.schema[p.property]
@@ -331,6 +356,7 @@ export async function renderBlock(
         if (p.property === 'title') {
           return collection.schema.title?.name ?? 'Name'
         }
+
         return collection.schema[p.property]?.name ?? p.property
       })
 
@@ -338,11 +364,14 @@ export async function renderBlock(
         .map((rowId) => {
           const rowBlock = getBlockValue(recordMap.block[rowId])
           if (!rowBlock) return null
+
           return properties.map((p) => {
             const schema = collection.schema[p.property]
             if (!schema) return ''
+
             const cellDecs: Decoration[] =
               (rowBlock as any).properties?.[p.property] ?? []
+
             return renderCollectionProperty(
               schema,
               cellDecs,
@@ -382,6 +411,7 @@ async function renderBlockChildren(
   level: number
 ): Promise<string> {
   if (!block.content?.length) return ''
+
   return (
     await pMap(
       block.content,

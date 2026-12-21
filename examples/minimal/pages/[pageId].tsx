@@ -1,4 +1,4 @@
-import { type ExtendedRecordMap } from 'notion-types'
+import type { ExtendedRecordMap } from 'notion-types'
 
 import { NotionPage } from '../components/NotionPage'
 import { isDev, rootNotionPageId } from '../lib/config'

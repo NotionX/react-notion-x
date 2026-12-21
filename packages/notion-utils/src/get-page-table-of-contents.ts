@@ -93,6 +93,7 @@ export const getPageTableOfContents = (
 
       if (actual > prevActual) {
         tocItem.indentLevel = prevEffective + 1
+
         indentLevelStack.push({
           actual,
           effective: tocItem.indentLevel

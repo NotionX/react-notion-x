@@ -1,11 +1,11 @@
 import type * as types from 'notion-types'
-import { type PageBlock } from 'notion-types'
+import type { PageBlock } from 'notion-types'
 import { getBlockValue } from 'notion-utils'
 import React from 'react'
 
 import { PageIcon } from '../components/page-icon'
 import { useNotionContext } from '../context'
-import { type CollectionViewProps } from '../types'
+import type { CollectionViewProps } from '../types'
 import { CollectionGroup } from './collection-group'
 import { getCollectionGroups } from './collection-utils'
 import { Property } from './property'
@@ -64,6 +64,7 @@ function List({
 
   const showLoadMore =
     shouldLimit && !isExpanded && (blockIds?.length || 0) > loadLimit
+
   const visibleBlockIds = showLoadMore
     ? blockIds?.slice(0, loadLimit)
     : blockIds
@@ -105,6 +106,7 @@ function List({
                     ?.filter((p: any) => p.visible && p.property !== 'title')
                     .map((p: any) => {
                       const schema = collection.schema[p.property]
+
                       const data =
                         block &&
                         block.properties?.[

@@ -1,4 +1,4 @@
-import { type Block, type ExtendedRecordMap } from 'notion-types'
+import type { Block, ExtendedRecordMap } from 'notion-types'
 import { defaultMapImageUrl } from 'notion-utils'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
@@ -14,8 +14,10 @@ test('does not embed temporary signatures in public page image URLs', () => {
 
   const pageCover =
     'https://prod-files-secure.s3.us-west-2.amazonaws.com/cover-id/cover.jpg'
+
   const pageIcon = 'attachment:icon-id:icon.png'
   const notionImage = 'attachment:image-id:image.png'
+
   const externalImage =
     'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee'
 
@@ -88,6 +90,7 @@ test('does not embed temporary signatures in public page image URLs', () => {
   } as unknown as ExtendedRecordMap
 
   const receivedImageSources: string[] = []
+
   const Image = ({ src }: { src: string }) => {
     receivedImageSources.push(src)
     return null
@@ -141,6 +144,7 @@ test('does not embed temporary signatures in public page image URLs', () => {
 
   receivedImageSources.length = 0
   const customMapperSources: Array<string | undefined> = []
+
   renderToStaticMarkup(
     <NotionRenderer
       recordMap={recordMap}
@@ -159,6 +163,7 @@ test('does not embed temporary signatures in public page image URLs', () => {
   expect(customMapperSources).not.toContain(temporaryPageCover)
   expect(customMapperSources).not.toContain(temporaryPageIcon)
   expect(customMapperSources).not.toContain(temporaryNotionImage)
+
   expect(
     customMapperSources.filter((source) =>
       source?.startsWith('https://app.notion.com/image/')
@@ -170,8 +175,10 @@ test('uses a fresh signed image URL for a private page', () => {
   const rootBlockId = '11111111-1111-4111-8111-111111111111'
   const imageBlockId = '22222222-2222-4222-8222-222222222222'
   const imageSource = 'attachment:image-id:image.png'
+
   const signedImage =
     'https://file.notion.com/f/f/space-id/image-id/image.png?expirationTimestamp=4102444800000&signature=current'
+
   const recordMap = {
     block: {
       [rootBlockId]: {
@@ -209,7 +216,9 @@ test('uses a fresh signed image URL for a private page', () => {
       [imageBlockId]: signedImage
     }
   } as unknown as ExtendedRecordMap
+
   const receivedImageSources: string[] = []
+
   const Image = ({ src }: { src: string }) => {
     receivedImageSources.push(src)
     return null
@@ -227,6 +236,7 @@ test('uses a fresh signed image URL for a private page', () => {
 
   receivedImageSources.length = 0
   const customMapperSources: Array<string | undefined> = []
+
   renderToStaticMarkup(
     <NotionRenderer
       recordMap={recordMap}
@@ -247,14 +257,17 @@ test('keeps the stable default mapper through nested public providers', () => {
   const rootBlockId = '11111111-1111-4111-8111-111111111111'
   const imageBlockId = '22222222-2222-4222-8222-222222222222'
   const imageSource = 'attachment:image-id:image.png'
+
   const signedImage =
     'https://file.notion.com/f/f/space-id/image-id/image.png?expirationTimestamp=4102444800000&signature=temporary'
+
   const imageBlock = {
     id: imageBlockId,
     type: 'image',
     parent_table: 'block',
     properties: { source: [[imageSource]] }
   } as Block
+
   const recordMap = {
     block: {
       [rootBlockId]: {
@@ -278,12 +291,15 @@ test('keeps the stable default mapper through nested public providers', () => {
       [imageBlockId]: signedImage
     }
   } as unknown as ExtendedRecordMap
+
   const Probe = () => {
     const { mapImageUrl } = useNotionContext()
     return <img src={mapImageUrl(imageSource, imageBlock)} alt='' />
   }
+
   const NestedProvider = () => {
     const context = useNotionContext()
+
     return (
       <NotionContextProvider {...context}>
         <Probe />
@@ -299,11 +315,13 @@ test('keeps the stable default mapper through nested public providers', () => {
       <NestedProvider />
     </NotionContextProvider>
   )
+
   const mappedImage = /<img[^>]+src="([^"]+)"/
     .exec(markup)?.[1]
     ?.replaceAll('&amp;', '&')
 
   expect(mappedImage).not.toBe(signedImage)
+
   expect(
     decodeURIComponent(new URL(mappedImage!).pathname.slice('/image/'.length))
   ).toBe(imageSource)

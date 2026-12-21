@@ -36,6 +36,7 @@ export default async function handler(
     })
   } catch (err) {
     console.error('Webhook proxy error:', err)
+
     return res.status(500).json({
       error: 'Failed to forward webhook',
       message: err instanceof Error ? err.message : 'Unknown error'

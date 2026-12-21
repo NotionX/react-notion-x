@@ -1,5 +1,5 @@
 import Head from 'next/head'
-import { type ExtendedRecordMap } from 'notion-types'
+import type { ExtendedRecordMap } from 'notion-types'
 import { getPageTitle } from 'notion-utils'
 import { NotionRenderer } from 'react-notion-x'
 import { useEffect } from 'react'

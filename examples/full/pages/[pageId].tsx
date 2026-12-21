@@ -1,4 +1,4 @@
-import { type ExtendedRecordMap } from 'notion-types'
+import type { ExtendedRecordMap } from 'notion-types'
 import {
   defaultMapPageUrl,
   getAllPagesInSpace,
@@ -25,8 +25,10 @@ export const getStaticProps = async (context: any) => {
 
   // NOTE: this isn't necessary; trying to reduce my vercel bill
   const blockIds = Object.keys(recordMap.block)
+
   const firstBlock =
     blockIds.length > 0 ? getBlockValue(recordMap.block[blockIds[0]!]) : null
+
   if (rootNotionSpaceId && firstBlock?.space_id !== rootNotionSpaceId) {
     return {
       notFound: true

@@ -1,4 +1,4 @@
-import { type ExtendedRecordMap } from 'notion-types'
+import type { ExtendedRecordMap } from 'notion-types'
 import { getBlockValue, parsePageId } from 'notion-utils'
 import { expect, test, vi } from 'vitest'
 
@@ -7,14 +7,19 @@ import { NotionAPI } from './notion-api'
 test('NotionAPI.addSignedUrls signs every private asset in a block', async () => {
   const imageSource = 'attachment:image-id:image.png'
   const proxiedImageSource = 'attachment:proxied-image-id:proxied-image.png'
+
   const imageProxyUrl = `https://app.notion.com/image/${encodeURIComponent(
     proxiedImageSource
   )}?table=block&id=proxy-image-block&cache=v2`
+
   const pageCover = 'attachment:cover-id:cover.jpg'
+
   const pageIcon =
     'https://s3-us-west-2.amazonaws.com/secure.notion-static.com/icon-id/icon.png'
+
   const propertyFile =
     'https://prod-files-secure.s3.us-west-2.amazonaws.com/property-id/property.png'
+
   const externalBookmarkImage =
     'https://github.githubassets.com/images/modules/open_graph/github-logo.png'
 
@@ -67,6 +72,7 @@ test('NotionAPI.addSignedUrls signs every private asset in a block', async () =>
   } as unknown as ExtendedRecordMap
 
   const api = new NotionAPI()
+
   const getSignedFileUrls = vi
     .spyOn(api, 'getSignedFileUrls')
     .mockImplementation(async (requests) => ({
@@ -76,6 +82,7 @@ test('NotionAPI.addSignedUrls signs every private asset in a block', async () =>
   await api.addSignedUrls({ recordMap })
 
   const requests = getSignedFileUrls.mock.calls[0]![0]
+
   expect(requests.map(({ url }) => url)).toEqual([
     imageSource,
     pageCover,
@@ -83,24 +90,29 @@ test('NotionAPI.addSignedUrls signs every private asset in a block', async () =>
     propertyFile,
     proxiedImageSource
   ])
+
   expect(recordMap.signed_urls[imageSource]).toBe(`signed:${imageSource}`)
   expect(recordMap.signed_urls['image-block']).toBe(`signed:${imageSource}`)
   expect(recordMap.signed_urls[pageCover]).toBe(`signed:${pageCover}`)
   expect(recordMap.signed_urls['page-block']).toBe(`signed:${pageCover}`)
   expect(recordMap.signed_urls[pageIcon]).toBe(`signed:${pageIcon}`)
   expect(recordMap.signed_urls[propertyFile]).toBe(`signed:${propertyFile}`)
+
   expect(recordMap.signed_urls[proxiedImageSource]).toBe(
     `signed:${proxiedImageSource}`
   )
+
   expect(recordMap.signed_urls['proxy-image-block']).toBe(
     `signed:${proxiedImageSource}`
   )
+
   expect(recordMap.signed_urls[externalBookmarkImage]).toBeUndefined()
 })
 
 test('NotionAPI.addSignedUrls preserves nullable response alignment', async () => {
   const firstSource = 'attachment:first-id:first.png'
   const secondSource = 'attachment:second-id:second.png'
+
   const recordMap = {
     block: {
       first: {
@@ -128,7 +140,9 @@ test('NotionAPI.addSignedUrls preserves nullable response alignment', async () =
     collection_query: {},
     signed_urls: {}
   } as unknown as ExtendedRecordMap
+
   const api = new NotionAPI()
+
   vi.spyOn(api, 'getSignedFileUrls').mockResolvedValue({
     signedUrls: [null, 'https://file.notion.com/signed-second']
   })
@@ -137,9 +151,11 @@ test('NotionAPI.addSignedUrls preserves nullable response alignment', async () =
 
   expect(recordMap.signed_urls[firstSource]).toBeUndefined()
   expect(recordMap.signed_urls.first).toBeUndefined()
+
   expect(recordMap.signed_urls[secondSource]).toBe(
     'https://file.notion.com/signed-second'
   )
+
   expect(recordMap.signed_urls.second).toBe(
     'https://file.notion.com/signed-second'
   )
@@ -177,6 +193,7 @@ for (const input of pageIdFixturesSuccess) {
     },
     async () => {
       const pageId = parsePageId(input)
+
       if (!pageId) {
         throw new Error(`Invalid page id "${input}"`)
       }

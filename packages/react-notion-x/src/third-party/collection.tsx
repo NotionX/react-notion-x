@@ -90,11 +90,13 @@ function CollectionViewBlock({
   const collectionId = getBlockCollectionId(block, recordMap)!
 
   const [isMounted, setIsMounted] = React.useState(false)
+
   React.useEffect(() => {
     setIsMounted(true)
   }, [])
 
   const defaultCollectionViewId = viewIds[0]!
+
   const [collectionState, setCollectionState] = useLocalStorage(block.id, {
     collectionViewId: defaultCollectionViewId
   })
@@ -117,16 +119,20 @@ function CollectionViewBlock({
   )
 
   let { width: windowWidth } = useWindowSize()
+
   if (isServer) {
     windowWidth = 1024
   }
 
   const collection = getBlockValue(recordMap.collection[collectionId])
+
   const collectionView = getBlockValue(
     recordMap.collection_view[collectionViewId]
   )
+
   const collectionData =
     recordMap.collection_query[collectionId]?.[collectionViewId]
+
   const parentPage = getBlockParentPage(block, recordMap)
 
   const { width, padding } = React.useMemo(() => {
@@ -156,6 +162,7 @@ function CollectionViewBlock({
 
     const padding =
       isServer && !isMounted ? 96 : Math.trunc((width - notionBodyWidth) / 2)
+
     style.paddingLeft = padding
     style.paddingRight = padding
 
@@ -179,10 +186,12 @@ function CollectionViewBlock({
       collectionData,
       recordMap
     })
+
     return null
   }
 
   const title = getTextContent(collection.name).trim()
+
   const showTitle =
     (block.format as any)?.hide_inline_collection_name !== true &&
     collectionView.format?.hide_linked_collection_name !== true &&
@@ -281,6 +290,7 @@ function CollectionViewColumnDesc({
   if (!collectionView) return null
 
   const { type } = collectionView
+
   const name =
     collectionView.name || `${type[0]!.toUpperCase()}${type.slice(1)} view`
 
