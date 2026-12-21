@@ -1,3 +1,5 @@
+import type { Decoration } from 'notion-types'
+
 import type { CollectionGroupProps } from '../types'
 import { Property } from './property'
 
@@ -18,7 +20,11 @@ export function CollectionGroup({
     <details open className='notion-collection-group' {...detailsProps}>
       <summary className='notion-collection-group-title' {...summaryProps}>
         <div>
-          <Property schema={schema} data={[[value]]} collection={collection} />
+          <Property
+            schema={schema}
+            data={[[value]] as Decoration[]}
+            collection={collection}
+          />
 
           <span className='notion-board-th-count'>
             {collectionGroup?.total}

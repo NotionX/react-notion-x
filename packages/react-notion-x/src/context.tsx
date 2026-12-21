@@ -1,3 +1,4 @@
+import type mediumZoom from '@fisch0920/medium-zoom'
 import type { ExtendedRecordMap } from 'notion-types'
 import {
   defaultMapImageUrl,
@@ -47,7 +48,7 @@ export interface NotionContext {
   defaultPageCover?: string | null
   defaultPageCoverPosition?: number
 
-  zoom: any
+  zoom: ReturnType<typeof mediumZoom> | null
 }
 
 export interface PartialNotionContext {
@@ -79,29 +80,44 @@ export interface PartialNotionContext {
   defaultPageCover?: string | null
   defaultPageCoverPosition?: number
 
-  zoom?: any
+  zoom?: ReturnType<typeof mediumZoom> | null
 }
 
-function DefaultLink(props: any) {
-  return <a target='_blank' rel='noopener noreferrer' {...props} />
+function DefaultLink({
+  children,
+  ...props
+}: React.ComponentPropsWithoutRef<'a'>) {
+  return (
+    <a target='_blank' rel='noopener noreferrer' {...props}>
+      {children}
+    </a>
+  )
 }
 
 const DefaultLinkMemo = React.memo(DefaultLink)
 
-function DefaultPageLink(props: any) {
-  return <a {...props} />
+function DefaultPageLink({
+  children,
+  ...props
+}: React.ComponentPropsWithoutRef<'a'>) {
+  return <a {...props}>{children}</a>
 }
 
 const DefaultPageLinkMemo = React.memo(DefaultPageLink)
 
-function DefaultEmbed(props: any) {
+function DefaultEmbed(props: React.ComponentProps<typeof AssetWrapper>) {
   return <AssetWrapper {...props} />
 }
 
 const DefaultHeader = Header
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function dummyLink({ href, rel, target, title, ...rest }: any) {
+export function dummyLink({
+  href: _href,
+  rel: _rel,
+  target: _target,
+  title: _title,
+  ...rest
+}: React.ComponentPropsWithoutRef<'a'>) {
   return <span {...rest} />
 }
 
@@ -115,7 +131,7 @@ const dummyComponent = (name: string) => () => {
 
 // TODO: should we use React.memo here?
 // https://reactjs.org/docs/react-api.html#reactmemo
-const dummyOverrideFn = (_: any, defaultValueFn: () => React.ReactNode) =>
+const dummyOverrideFn = (_: unknown, defaultValueFn: () => React.ReactNode) =>
   defaultValueFn()
 
 const defaultComponents: NotionComponents = {
@@ -199,7 +215,13 @@ const defaultImageMapperMarker = Symbol('defaultImageMapper')
 const isDefaultImageMapper = (mapper?: MapImageUrlFn): boolean =>
   mapper === undefined ||
   mapper === defaultMapImageUrl ||
-  Boolean((mapper as any)?.[defaultImageMapperMarker])
+  Boolean(
+    (
+      mapper as
+        | (MapImageUrlFn & { [defaultImageMapperMarker]?: boolean })
+        | undefined
+    )?.[defaultImageMapperMarker]
+  )
 
 export function NotionContextProvider({
   components: themeComponents = {},
@@ -212,9 +234,9 @@ export function NotionContextProvider({
 }: PartialNotionContext & {
   children?: React.ReactNode
 }) {
-  for (const key of Object.keys(rest)) {
-    if ((rest as any)[key] === undefined) {
-      delete (rest as any)[key]
+  for (const key of Object.keys(rest) as Array<keyof typeof rest>) {
+    if (rest[key] === undefined) {
+      delete rest[key]
     }
   }
 
@@ -226,18 +248,24 @@ export function NotionContextProvider({
   )
 
   if (wrappedThemeComponents.nextImage) {
-    wrappedThemeComponents.Image = wrapNextImage(themeComponents.nextImage)
+    wrappedThemeComponents.Image = wrapNextImage(
+      wrappedThemeComponents.nextImage
+    )
   }
 
   if (wrappedThemeComponents.nextLink) {
-    wrappedThemeComponents.nextLink = wrapNextLink(themeComponents.nextLink)
+    wrappedThemeComponents.nextLink = wrapNextLink(
+      wrappedThemeComponents.nextLink
+    )
   }
 
   // ensure the user can't override default components with falsy values
   // since it would result in very difficult-to-debug react errors
-  for (const key of Object.keys(wrappedThemeComponents)) {
-    if (!(wrappedThemeComponents as any)[key]) {
-      delete (wrappedThemeComponents as any)[key]
+  for (const key of Object.keys(wrappedThemeComponents) as Array<
+    keyof NotionComponents
+  >) {
+    if (!wrappedThemeComponents[key]) {
+      delete wrappedThemeComponents[key]
     }
   }
 

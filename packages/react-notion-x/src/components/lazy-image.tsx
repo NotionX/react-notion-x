@@ -44,12 +44,12 @@ export function LazyImage({
     : null
 
   const onLoad = React.useCallback(
-    (e: any) => {
+    (e: React.SyntheticEvent<HTMLImageElement>) => {
       setLoadedSrc(src ?? null)
 
-      if (zoomable && (e.target.src || e.target.srcset)) {
+      if (zoomable && (e.currentTarget.src || e.currentTarget.srcset)) {
         if (zoomRef.current) {
-          ;(zoomRef.current as any).attach(e.target)
+          zoomRef.current.attach(e.currentTarget)
         }
       }
     },
