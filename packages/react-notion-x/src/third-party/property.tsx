@@ -1,4 +1,3 @@
-/* eslint-disable react/function-component-definition */
 import type * as types from 'notion-types'
 import { format } from 'date-fns/format'
 import formatNumber from 'format-number'
@@ -10,8 +9,24 @@ import { GracefulImage } from '../components/graceful-image'
 import { PageTitle } from '../components/page-title'
 import { Text } from '../components/text'
 import { useNotionContext } from '../context'
+import type { NotionComponents } from '../types'
 import { cs } from '../utils'
 import { evalFormula } from './eval-formula'
+
+type PropertyComponents = {
+  [K in keyof NotionComponents as K extends `property${string}` ? K : never]: (
+    props: IPropertyProps & {
+      key?: React.Key
+      value?: string
+      option?: NonNullable<types.CollectionPropertySchema['options']>[number]
+      color?: string
+    },
+    fallback: () => React.ReactNode
+  ) => React.ReactNode
+} & {
+  Link: React.ComponentType<React.AnchorHTMLAttributes<HTMLAnchorElement>>
+  PageLink: React.ComponentType<React.AnchorHTMLAttributes<HTMLAnchorElement>>
+}
 
 export interface IPropertyProps {
   propertyId?: string
@@ -33,15 +48,25 @@ export interface IPropertyProps {
 export function Property(props: IPropertyProps) {
   const { components } = useNotionContext()
 
-  if (components.Property) {
-    return <components.Property {...props} />
+  const Override = components.Property as
+    | React.ComponentType<IPropertyProps>
+    | undefined
+
+  if (Override) {
+    return <Override {...props} />
   } else {
     return <PropertyImplMemo {...props} />
   }
 }
 
 export function PropertyImpl(props: IPropertyProps) {
-  const { components, mapImageUrl, mapPageUrl } = useNotionContext()
+  const {
+    components: rawComponents,
+    mapImageUrl,
+    mapPageUrl
+  } = useNotionContext()
+
+  const components = rawComponents as unknown as PropertyComponents
 
   const {
     schema,
@@ -85,7 +110,7 @@ export function PropertyImpl(props: IPropertyProps) {
         try {
           content = evalFormula(schema.formula!, {
             schema: collection?.schema,
-            properties: block?.properties
+            properties: block?.properties as types.PropertyMap
           })
 
           if (Number.isNaN(content as number)) {
@@ -187,9 +212,9 @@ export function PropertyImpl(props: IPropertyProps) {
         if (!rawUrl) return null
 
         // Parse the URL for two-tone abbreviated display
-        let domain = rawUrl
-        let path = ''
-        let fullUrl = rawUrl
+        let domain: string
+        let path: string
+        let fullUrl: string
 
         try {
           const url = new URL(rawUrl)
@@ -258,7 +283,7 @@ export function PropertyImpl(props: IPropertyProps) {
       function NumberProperty() {
         if (!data || !schema) return null
         const value = Number.parseFloat(data[0]?.[0] || '0')
-        let output = ''
+        let output: string
 
         if (Number.isNaN(value)) {
           return <Text value={data} block={block!} />
@@ -512,7 +537,7 @@ export function PropertyImpl(props: IPropertyProps) {
     return null
   }
 
-  let content = null
+  let content: React.ReactNode = null
 
   if (
     data ||
@@ -533,7 +558,7 @@ export function PropertyImpl(props: IPropertyProps) {
         // TODO
         // console.log('formula', schema.formula, {
         //   schema: collection?.schema,
-        //   properties: block?.properties
+        //   properties: block?.properties as types.PropertyMap
         // })
 
         content = components.propertyFormulaValue(props, renderFormulaValue)
@@ -582,7 +607,6 @@ export function PropertyImpl(props: IPropertyProps) {
       }
 
       case 'select':
-      // intentional fallthrough
       case 'multi_select': {
         const originalValues = (data?.[0]?.[0] || '').split(',')
 

@@ -8,16 +8,29 @@ import type { CollectionViewProps } from '../types'
 import { cs } from '../utils'
 import { CollectionCard } from './collection-card'
 import { CollectionGroup } from './collection-group'
-import { getCollectionGroups } from './collection-utils'
+import {
+  getCollectionGroups,
+  type LegacyCollectionData
+} from './collection-utils'
 
 const defaultBlockIds: string[] = []
+
+interface GalleryFormat {
+  collection_group_by?: unknown
+  inline_collection_first_load_limit?: { limit?: number }
+  gallery_cover?: types.CollectionCardCover
+  gallery_cover_size?: types.CollectionCardCoverSize
+  gallery_cover_aspect?: types.CollectionCardCoverAspect
+  gallery_properties?: { property: types.PropertyID; visible: boolean }[]
+}
 
 export function CollectionViewGallery({
   collection,
   collectionView,
   collectionData
 }: CollectionViewProps) {
-  const isGroupedCollection = collectionView?.format?.collection_group_by
+  const format = collectionView?.format as GalleryFormat | undefined
+  const isGroupedCollection = format?.collection_group_by
 
   if (isGroupedCollection) {
     const collectionGroups = getCollectionGroups(
@@ -37,11 +50,8 @@ export function CollectionViewGallery({
 
   const blockIds: string[] =
     (collectionData.collection_group_results?.blockIds ??
-      (
-        collectionData[
-          'results:relation:uncategorized' as keyof typeof collectionData
-        ] as any
-      )?.blockIds ??
+      (collectionData as LegacyCollectionData)['results:relation:uncategorized']
+        ?.blockIds ??
       collectionData.blockIds) ||
     defaultBlockIds
 
@@ -64,13 +74,14 @@ function Gallery({
   collectionView: types.CollectionView
 }) {
   const { recordMap } = useNotionContext()
+  const format = collectionView.format as GalleryFormat | undefined
 
   const {
     gallery_cover = { type: 'none' },
     gallery_cover_size = 'medium',
     gallery_cover_aspect = 'cover',
     inline_collection_first_load_limit
-  } = collectionView.format || {}
+  } = format || {}
 
   const [isExpanded, setIsExpanded] = React.useState(false)
 
@@ -104,7 +115,7 @@ function Gallery({
                 cover={gallery_cover}
                 coverSize={gallery_cover_size}
                 coverAspect={gallery_cover_aspect}
-                properties={collectionView.format?.gallery_properties}
+                properties={format?.gallery_properties}
                 key={blockId}
               />
             )
@@ -115,6 +126,14 @@ function Gallery({
       {showLoadMore && (
         <div
           className='notion-collection-load-more'
+          role='button'
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              setIsExpanded(true)
+            }
+          }}
           onClick={() => setIsExpanded(true)}
         >
           <svg

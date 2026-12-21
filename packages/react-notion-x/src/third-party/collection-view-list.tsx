@@ -12,12 +12,19 @@ import { Property } from './property'
 
 const defaultBlockIds: string[] = []
 
+interface ListFormat {
+  collection_group_by?: unknown
+  inline_collection_first_load_limit?: { limit?: number }
+  list_properties?: { property: types.PropertyID; visible: boolean }[]
+}
+
 export function CollectionViewList({
   collection,
   collectionView,
   collectionData
 }: CollectionViewProps) {
-  const isGroupedCollection = collectionView?.format?.collection_group_by
+  const format = collectionView?.format as ListFormat | undefined
+  const isGroupedCollection = format?.collection_group_by
 
   if (isGroupedCollection) {
     const collectionGroups = getCollectionGroups(
@@ -56,9 +63,14 @@ function List({
 }) {
   const { components, recordMap, mapPageUrl } = useNotionContext()
 
+  const PageLink = components.PageLink as React.ComponentType<
+    React.AnchorHTMLAttributes<HTMLAnchorElement>
+  >
+
   const [isExpanded, setIsExpanded] = React.useState(false)
 
-  const { inline_collection_first_load_limit } = collectionView.format || {}
+  const format = collectionView.format as ListFormat | undefined
+  const { inline_collection_first_load_limit } = format || {}
   const loadLimit = inline_collection_first_load_limit?.limit
   const shouldLimit = typeof loadLimit === 'number'
 
@@ -81,7 +93,7 @@ function List({
             const titleData = block?.properties?.title
 
             return (
-              <components.PageLink
+              <PageLink
                 className='notion-list-item notion-page-link'
                 href={mapPageUrl(block.id)}
                 key={blockId}
@@ -102,9 +114,9 @@ function List({
                 </div>
 
                 <div className='notion-list-item-body'>
-                  {collectionView.format?.list_properties
-                    ?.filter((p: any) => p.visible && p.property !== 'title')
-                    .map((p: any) => {
+                  {format?.list_properties
+                    ?.filter((p) => p.visible && p.property !== 'title')
+                    .map((p) => {
                       const schema = collection.schema[p.property]
 
                       const data =
@@ -132,7 +144,7 @@ function List({
                       )
                     })}
                 </div>
-              </components.PageLink>
+              </PageLink>
             )
           })}
         </div>
@@ -141,6 +153,14 @@ function List({
       {showLoadMore && (
         <div
           className='notion-collection-load-more'
+          role='button'
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              setIsExpanded(true)
+            }
+          }}
           onClick={() => setIsExpanded(true)}
         >
           <svg

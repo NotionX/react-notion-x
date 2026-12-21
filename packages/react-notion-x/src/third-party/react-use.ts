@@ -10,35 +10,8 @@ import {
   useState
 } from 'react'
 
-const noop = () => {}
-
-function on<T extends Window | Document | HTMLElement | EventTarget>(
-  obj: T | null,
-  ...args:
-    | Parameters<T['addEventListener']>
-    | [string, ((...args: any[]) => any) | null, ...any]
-): void {
-  if (obj && obj.addEventListener) {
-    obj.addEventListener(
-      ...(args as Parameters<HTMLElement['addEventListener']>)
-    )
-  }
-}
-
-function off<T extends Window | Document | HTMLElement | EventTarget>(
-  obj: T | null,
-  ...args:
-    | Parameters<T['removeEventListener']>
-    | [string, ((...args: any[]) => any) | null, ...any]
-): void {
-  if (obj && obj.removeEventListener) {
-    obj.removeEventListener(
-      ...(args as Parameters<HTMLElement['removeEventListener']>)
-    )
-  }
-}
-
 const isBrowser = !!globalThis.window
+const useIsomorphicLayoutEffect = isBrowser ? useLayoutEffect : useEffect
 
 export const useWindowSize = (
   initialWidth = Infinity,
@@ -58,28 +31,28 @@ export const useWindowSize = (
         })
       }
 
-      on(globalThis.window, 'resize', handler)
+      globalThis.window.addEventListener('resize', handler)
 
       return () => {
-        off(globalThis.window, 'resize', handler)
+        globalThis.window.removeEventListener('resize', handler)
       }
     }
-  })
+  }, [setState])
 
   return state
 }
 
 export const useEffectOnce = (effect: EffectCallback) => {
-  useEffect(effect)
+  const effectRef = useRef(effect)
+  useEffect(() => effectRef.current(), [])
 }
 
-export const useUnmount = (fn: () => any): void => {
+export const useUnmount = (fn: () => void): void => {
   const fnRef = useRef(fn)
 
-  // update the ref each render so if it change the newest callback will be invoked
+  // Use the latest callback when finally unmounting.
   fnRef.current = fn
 
-  // eslint-disable-next-line unicorn/consistent-function-scoping
   useEffectOnce(() => () => fnRef.current())
 }
 
@@ -119,21 +92,23 @@ export const useLocalStorage = <T>(
   initialValue?: T,
   options?: parserOptions<T>
 ): [T | undefined, Dispatch<SetStateAction<T | undefined>>, () => void] => {
-  if (!isBrowser) {
-    return [initialValue as T, noop, noop]
-  }
-
-  if (!key) {
+  if (isBrowser && !key) {
     throw new Error('useLocalStorage key may not be falsy')
   }
 
-  const deserializer = options
-    ? options.raw
-      ? (value: any) => value
-      : options.deserializer
-    : JSON.parse
+  const deserializer = useCallback(
+    (value: string): T =>
+      options
+        ? options.raw
+          ? (value as T)
+          : options.deserializer(value)
+        : (JSON.parse(value) as T),
+    [options]
+  )
 
-  const initializer = useRef((key: string) => {
+  const initializer = useRef((key: string): T | undefined => {
+    if (!isBrowser) return initialValue
+
     try {
       const serializer = options
         ? options.raw
@@ -164,14 +139,18 @@ export const useLocalStorage = <T>(
     initializer.current(key)
   )
 
-  useLayoutEffect(() => setState(initializer.current(key)), [key])
+  useIsomorphicLayoutEffect(() => {
+    if (isBrowser) setState(initializer.current(key))
+  }, [key])
 
   const set: Dispatch<SetStateAction<T | undefined>> = useCallback(
     (valOrFunc) => {
+      if (!isBrowser) return
+
       try {
         const newState =
           typeof valOrFunc === 'function'
-            ? (valOrFunc as any)(state)
+            ? (valOrFunc as (current: T | undefined) => T | undefined)(state)
             : valOrFunc
 
         if (newState === undefined) return
@@ -192,12 +171,12 @@ export const useLocalStorage = <T>(
         // localStorage can throw. Also JSON.stringify can throw.
       }
     },
-
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [key, setState]
+    [key, options, state, deserializer]
   )
 
   const remove = useCallback(() => {
+    if (!isBrowser) return
+
     try {
       localStorage.removeItem(key)
       setState(undefined)
