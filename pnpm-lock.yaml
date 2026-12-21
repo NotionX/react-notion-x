@@ -184,8 +184,8 @@ settings:
 catalogs:
   default:
     '@fisch0920/config':
-      specifier: ^3.0.0
-      version: 3.0.0
+      specifier: ^3.0.1
+      version: 3.0.1
     '@fisch0920/medium-zoom':
       specifier: ^1.0.7
       version: 1.0.7
@@ -346,7 +346,7 @@ importers:
     devDependencies:
       '@fisch0920/config':
         specifier: 'catalog:'
-        version: 3.0.0(oxfmt@0.83.0)(oxlint@1.98.0)(tsrs@7.1.0)(typescript@7.1.2)
+        version: 3.0.1(oxfmt@0.83.0)(oxlint@1.98.0)(tsrs@7.1.0)(typescript@7.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -831,8 +831,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fisch0920/config@3.0.0':
-    resolution: {integrity: sha512-+qfBhc0fcNmW8RtT2GA9S2OVOwvrSy6jJTweSwmgOHyWfZBFuSw63hBAAk3BDY96e47O0RECUozRtx1goOLXJA==}
+  '@fisch0920/config@3.0.1':
+    resolution: {integrity: sha512-A3uWZRQ2LJC37dwsEUkXKWOiNI74TMnHSZyqLe1m+oTKRj91tI6mQoWu6jVNtuimdhQ4ePpJNGRKOGj8xmunXA==}
     engines: {node: ^22.18.0 || >=24.0.0}
     peerDependencies:
       oxfmt: '>=0.83.0'
@@ -3047,7 +3047,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fisch0920/config@3.0.0(oxfmt@0.83.0)(oxlint@1.98.0)(tsrs@7.1.0)(typescript@7.1.2)':
+  '@fisch0920/config@3.0.1(oxfmt@0.83.0)(oxlint@1.98.0)(tsrs@7.1.0)(typescript@7.1.2)':
     dependencies:
       '@cloudflare/oxlint-config': 0.3.0(oxlint@1.98.0)(tsrs@7.1.0)
       '@oxlint/plugins': 1.98.0

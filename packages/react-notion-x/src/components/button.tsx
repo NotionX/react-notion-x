@@ -344,7 +344,7 @@ export function Button({
           isSuccess ? 'notion-success' : '',
           className
         )}
-        onClick={(event) => void handleClick(event)}
+        onClick={handleClick}
         title={buttonText}
         disabled={isLoading}
       >
