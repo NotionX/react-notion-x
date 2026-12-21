@@ -1,4 +1,3 @@
-/* eslint-disable security/detect-non-literal-regexp */
 import type * as types from 'notion-types'
 import { add } from 'date-fns/add'
 import { format } from 'date-fns/format'
@@ -44,13 +43,13 @@ export function evalFormula(
       return formula.name === 'true'
 
     case 'constant': {
-      const value = formula.value
+      const value = formula.value as types.FormulaResult
 
       switch (formula.result_type) {
         case 'text':
           return value
         case 'number':
-          return Number.parseFloat(value)
+          return Number.parseFloat(value as string)
         default:
           return value
       }
@@ -118,7 +117,7 @@ export function evalFormula(
     default:
       // console.log(formula)
       throw new Error(
-        `invalid or unsupported formula "${(formula as any)?.type}`
+        `invalid or unsupported formula "${(formula as { type?: string })?.type}`
       )
   }
 }
@@ -378,14 +377,8 @@ function evalFunctionFormula(
       const date2 = evalFormula(args[1]!, ctx) as Date
       const unit = evalFormula(args[2]!, ctx) as string
 
-      return (
-        (
-          intervalToDuration({
-            start: date2,
-            end: date1
-          }) as any
-        )[unit] ?? 0
-      )
+      const duration = intervalToDuration({ start: date2, end: date1 })
+      return duration[unit as keyof typeof duration] ?? 0
     }
 
     case 'dateSubtract': {
@@ -439,7 +432,7 @@ function evalFunctionFormula(
     default:
       // console.log(formula)
       throw new Error(
-        `invalid or unsupported function formula "${(formula as any)?.type}`
+        `invalid or unsupported function formula "${(formula as { type?: string })?.type}`
       )
   }
 }

@@ -79,7 +79,7 @@ export function Block(props: BlockProps) {
   const [activeSection, setActiveSection] = React.useState<string | null>(null)
 
   const {
-    block,
+    block: sourceBlock,
     children,
     level,
     className,
@@ -95,15 +95,19 @@ export function Block(props: BlockProps) {
     disableHeader
   } = props
 
-  if (!block) {
+  if (!sourceBlock) {
     return null
   }
 
   // ugly hack to make viewing raw collection views work properly
   // e.g., 6d886ca87ab94c21a16e3b82b43a57fb
-  if (level === 0 && block.type === 'collection_view') {
-    ;(block as any).type = 'collection_view_page'
-  }
+  const block =
+    level === 0 && sourceBlock.type === 'collection_view'
+      ? ({
+          ...sourceBlock,
+          type: 'collection_view_page'
+        } as unknown as types.CollectionViewPageBlock)
+      : sourceBlock
 
   const blockId = hideBlockId
     ? 'notion-block'
@@ -378,7 +382,7 @@ export function Block(props: BlockProps) {
         </span>
       )
 
-      let headerBlock = null
+      let headerBlock: React.ReactNode
 
       //page title takes the h1 so all header blocks are greater
       if (isH1) {
@@ -472,12 +476,14 @@ export function Block(props: BlockProps) {
           </ol>
         )
 
-      let output: React.ReactNode | null = null
+      let output: React.ReactNode | null
 
       const isTopLevel =
         block.type !== getBlockValue(recordMap.block[block.parent_id])?.type
 
-      const start = getListNumber(block.id, recordMap.block)
+      const start = getListNumber(block.id, recordMap.block) as
+        | number
+        | undefined
 
       if (block.content) {
         const listItem = block.properties ? (
@@ -875,7 +881,10 @@ export function Block(props: BlockProps) {
 
       const order = tableBlock.format?.table_block_column_order
       const formatMap = tableBlock.format?.table_block_column_format
-      const backgroundColor = block.format?.block_color
+
+      const backgroundColor = (
+        block.format as { block_color?: string } | undefined
+      )?.block_color
 
       const hasRowHeader = tableBlock.format?.table_block_column_header === true
       const hasColumnHeader = tableBlock.format?.table_block_row_header === true
@@ -943,7 +952,7 @@ export function Block(props: BlockProps) {
     default:
       if (process.env.NODE_ENV !== 'production') {
         console.log(
-          'Unsupported block type ' + (block as any).type,
+          'Unsupported block type ' + (block as { type?: string }).type,
           JSON.stringify(block, null, 2)
         )
       }
