@@ -26,7 +26,7 @@ export function Text({
 }: {
   value?: Decoration[]
   block: Block
-  linkProps?: any
+  linkProps?: React.ComponentPropsWithoutRef<'a'>
   linkProtocol?: string
   inline?: boolean // TODO: currently unused
 }) {

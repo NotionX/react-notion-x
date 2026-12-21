@@ -2,6 +2,7 @@ import type {
   Block,
   Collection,
   CollectionPropertySchema,
+  PropertyMap,
   Decoration,
   ExtendedRecordMap
 } from 'notion-types'
@@ -55,7 +56,7 @@ export function renderCollectionProperty(
       try {
         const result = evalFormula(schema.formula, {
           schema: collection?.schema,
-          properties: rowBlock.properties ?? {}
+          properties: (rowBlock.properties ?? {}) as PropertyMap
         })
 
         if (result instanceof Date) {
@@ -104,7 +105,7 @@ function renderCollectionNumberProperty(
   const value = Number.parseFloat(data[0][0] as string)
   if (Number.isNaN(value)) return decorationsToMarkdown(data, recordMap)
 
-  switch ((schema as any).number_format) {
+  switch (schema.number_format) {
     case 'number_with_commas':
       return formatNumber()(value)
     case 'percent':

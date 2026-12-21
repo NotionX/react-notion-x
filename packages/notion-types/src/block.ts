@@ -102,7 +102,10 @@ export type Block =
 export interface BaseBlock {
   id: ID
   type: BlockType
+  // Upstream Notion payloads and consumer extensions have historically been open.
+  // oxlint-disable-next-line typescript/no-explicit-any -- preserve the published escape hatch
   properties?: any
+  // oxlint-disable-next-line typescript/no-explicit-any -- preserve the published escape hatch
   format?: any
   content?: ID[]
 

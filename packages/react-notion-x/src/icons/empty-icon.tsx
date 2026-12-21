@@ -1,6 +1,6 @@
 import React from 'react'
 
-export function EmptyIcon(props: any) {
+export function EmptyIcon(props: React.SVGProps<SVGSVGElement>) {
   const { className, ...rest } = props
 
   return (

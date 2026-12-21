@@ -2,7 +2,7 @@ import React from 'react'
 
 import { cs } from '../utils'
 
-export function SearchIcon(props: any) {
+export function SearchIcon(props: React.SVGProps<SVGSVGElement>) {
   const { className, ...rest } = props
 
   return (

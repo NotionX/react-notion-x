@@ -1,5 +1,3 @@
-// eslint-disable-next-line import/no-duplicates
-import 'prismjs'
 import 'prismjs/components/prism-clike.min.js'
 import 'prismjs/components/prism-css-extras.min.js'
 import 'prismjs/components/prism-css.min.js'
@@ -13,7 +11,6 @@ import 'prismjs/components/prism-typescript.min.js'
 import copyToClipboard from 'clipboard-copy'
 import type { CodeBlock } from 'notion-types'
 import { getBlockTitle } from 'notion-utils'
-// eslint-disable-next-line import/no-duplicates, no-duplicate-imports
 import prism from 'prismjs'
 import React from 'react'
 
@@ -80,7 +77,19 @@ export function Code({
   }, [content, copyTimeout])
 
   const copyButton = (
-    <div className='notion-code-copy-button' onClick={onClickCopyToClipboard}>
+    <div
+      className='notion-code-copy-button'
+      role='button'
+      tabIndex={0}
+      aria-label='Copy code'
+      onClick={onClickCopyToClipboard}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          onClickCopyToClipboard()
+        }
+      }}
+    >
       <CopyIcon />
     </div>
   )
@@ -102,7 +111,7 @@ export function Code({
           )}
         </div>
 
-        <code className={`language-${language}`} ref={codeRef as any}>
+        <code className={`language-${language}`} ref={codeRef}>
           {content}
         </code>
       </pre>

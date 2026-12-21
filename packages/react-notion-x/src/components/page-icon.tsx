@@ -35,7 +35,7 @@ export function PageIconImpl({
 }) {
   const { mapImageUrl, recordMap, darkMode } = useNotionContext()
   let isImage = false
-  let content: any = null
+  let content: React.ReactNode = null
 
   if (isIconBlock(block)) {
     const icon = getBlockIcon(block, recordMap)?.trim() || defaultIcon
@@ -73,7 +73,8 @@ export function PageIconImpl({
         content = (
           <DefaultPageIcon
             className={cs(className, 'notion-page-icon')}
-            alt={title || 'page icon'}
+            role='img'
+            aria-label={title || 'page icon'}
           />
         )
       }

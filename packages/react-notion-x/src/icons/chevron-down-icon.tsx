@@ -1,6 +1,6 @@
 import React from 'react'
 
-export function ChevronDownIcon(props: any) {
+export function ChevronDownIcon(props: React.SVGProps<SVGSVGElement>) {
   const { className, ...rest } = props
 
   return (

@@ -1,6 +1,6 @@
 import React from 'react'
 
-export function DefaultPageIcon(props: any) {
+export function DefaultPageIcon(props: React.SVGProps<SVGSVGElement>) {
   const { className, ...rest } = props
 
   return (

@@ -96,8 +96,17 @@ export function getServerSuggestedDelay(
 
   // Only `application/json` error bodies carry this; rate-limit responses
   // served by the edge are HTML, in which case `_data` is a string.
-  const data = (response as any)?._data
-  const hint = data?.clientData?.retryAfter
+  const data: unknown = response?._data
+
+  const clientData =
+    data && typeof data === 'object' && 'clientData' in data
+      ? data.clientData
+      : undefined
+
+  const hint =
+    clientData && typeof clientData === 'object' && 'retryAfter' in clientData
+      ? clientData.retryAfter
+      : undefined
 
   if (typeof hint === 'number' && Number.isFinite(hint) && hint >= 0) {
     return Math.min(hint * 1000, maxServerSuggestedDelayMs)

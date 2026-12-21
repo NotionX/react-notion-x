@@ -30,7 +30,7 @@ export function Asset({
   children
 }: {
   block: BaseContentBlock
-  children: any
+  children: React.ReactNode
   zoomable?: boolean
 }) {
   const { recordMap, mapImageUrl, components } = useNotionContext()
@@ -201,6 +201,8 @@ export function Asset({
       style.paddingBottom = undefined
 
       content = (
+        // Notion file blocks provide a media URL, not caption tracks.
+        // oxlint-disable-next-line jsx-a11y/media-has-caption
         <video
           playsInline
           controls

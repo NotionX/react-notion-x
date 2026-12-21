@@ -1,6 +1,6 @@
 import React from 'react'
 
-export function FileIcon(props: any) {
+export function FileIcon(props: React.SVGProps<SVGSVGElement>) {
   const { className, ...rest } = props
 
   return (

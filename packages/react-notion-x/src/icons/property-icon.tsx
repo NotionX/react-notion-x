@@ -48,8 +48,8 @@ const iconMap = {
 }
 
 export function PropertyIcon({ type, ...rest }: PropertyIconProps) {
-  const icon = iconMap[type] as any
-  if (!icon) return null
+  const Icon = iconMap[type as keyof typeof iconMap]
+  if (!Icon) return null
 
-  return icon(rest)
+  return <Icon {...rest} />
 }

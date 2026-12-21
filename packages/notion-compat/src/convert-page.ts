@@ -52,14 +52,14 @@ export function convertPage({
       .map((block) => [
         block!.id,
         {
-          type: 'reader',
+          role: 'reader' as const,
           value: block!
         }
       ])
   )
 
   return {
-    block: compatBlockMap as any,
+    block: compatBlockMap,
     collection: {},
     collection_view: {},
     collection_query: {},

@@ -3230,8 +3230,8 @@ svg.notion-page-icon {
   transition: filter 0.1s cubic-bezier(0, 0, 0.2, 1);
   border: none;
 }
-.notion-yt-lite:hover > .notion-yt-playbtn,
-.notion-yt-youtube .notion-yt-playbtn:focus {
+.notion-yt-lite:hover .notion-yt-playbtn,
+.notion-yt-lite button:focus-visible .notion-yt-playbtn {
   filter: none;
 }
 
