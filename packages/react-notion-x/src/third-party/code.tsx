@@ -1,3 +1,4 @@
+import prism from 'prismjs'
 import 'prismjs/components/prism-clike.min.js'
 import 'prismjs/components/prism-css-extras.min.js'
 import 'prismjs/components/prism-css.min.js'
@@ -11,7 +12,6 @@ import 'prismjs/components/prism-typescript.min.js'
 import copyToClipboard from 'clipboard-copy'
 import type { CodeBlock } from 'notion-types'
 import { getBlockTitle } from 'notion-utils'
-import prism from 'prismjs'
 import React from 'react'
 
 import { Text } from '../components/text'
