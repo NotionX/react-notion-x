@@ -12,9 +12,11 @@ export function getListNumber(blockId: string, blockMap: BlockMap) {
   }
 
   const groupIndex = group.indexOf(blockId) + 1
-  const startIndex = getBlockValue(blockMap[blockId])?.format?.list_start_index
+  const block = getBlockValue(blockMap[blockId])
+  const format = block?.format as { list_start_index?: number } | undefined
+  const startIndex = format?.list_start_index
 
-  return getBlockValue(blockMap[blockId])?.type === 'numbered_list'
+  return block?.type === 'numbered_list'
     ? (startIndex ?? groupIndex)
     : groupIndex
 }

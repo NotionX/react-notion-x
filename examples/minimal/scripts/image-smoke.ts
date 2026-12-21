@@ -31,9 +31,9 @@ const getAvailablePort = async (): Promise<number> => {
   const address = listener.address()
   assert(address && typeof address !== 'string')
 
-  await new Promise<void>((resolve, reject) =>
+  await new Promise<void>((resolve, reject) => {
     listener.close((error) => (error ? reject(error) : resolve()))
-  )
+  })
 
   return address.port
 }
@@ -74,13 +74,19 @@ const unwrapNextImageSource = (source: string, origin: string): string => {
   }
 }
 
-const getNextData = (html: string): any => {
+type NextData = {
+  props?: {
+    pageProps?: { recordMap?: { signed_urls?: Record<string, unknown> } }
+  }
+}
+
+const getNextData = (html: string): NextData => {
   const match = html.match(
     /<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/
   )
 
   assert(match, 'Expected the minimal example to serialize __NEXT_DATA__')
-  return JSON.parse(match[1]!)
+  return JSON.parse(match[1]!) as NextData
 }
 
 const getNotionProxyImages = (

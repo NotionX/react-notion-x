@@ -21,8 +21,12 @@ export const getPageTweetUrls = (
           return tweetUrl
         }
       }
+
+      return undefined
     })
-    .filter(Boolean)
+    .filter(
+      (value): value is string => typeof value === 'string' && value.length > 0
+    )
 
   return Array.from(new Set(tweetUrls))
 }

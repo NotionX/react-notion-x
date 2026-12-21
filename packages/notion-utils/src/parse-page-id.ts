@@ -2,8 +2,6 @@ import { idToUuid } from './id-to-uuid'
 
 const pageIdRe = /\b([\da-f]{32})\b/
 
-// TODO
-// eslint-disable-next-line security/detect-unsafe-regex
 const pageId2Re = /\b([\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})\b/
 
 /**
