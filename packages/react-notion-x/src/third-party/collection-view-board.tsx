@@ -9,8 +9,33 @@ import type { CollectionViewProps } from '../types'
 import { cs } from '../utils'
 import { CollectionCard } from './collection-card'
 import { CollectionGroup } from './collection-group'
-import { getCollectionGroups } from './collection-utils'
+import {
+  getCollectionGroups,
+  stringifyCollectionGroup,
+  type LegacyCollectionData,
+  type LegacyCollectionGroup
+} from './collection-utils'
 import { Property } from './property'
+
+interface BoardFormat {
+  collection_group_by?: unknown
+  board_cover?: types.CollectionCardCover
+  board_cover_size?: types.CollectionCardCoverSize
+  board_cover_aspect?: types.CollectionCardCoverAspect
+  board_columns?: LegacyCollectionGroup[]
+  board_groups2?: LegacyCollectionGroup[]
+  board_columns_by?: { groupBy: string }
+  board_properties?: { property: types.PropertyID; visible: boolean }[]
+}
+
+type BoardData = LegacyCollectionData & {
+  board_columns?: {
+    results?: {
+      total: number
+      value?: { value?: string | Record<string, string> }
+    }[]
+  }
+}
 
 export function CollectionViewBoard({
   collection,
@@ -18,7 +43,8 @@ export function CollectionViewBoard({
   collectionData,
   padding
 }: CollectionViewProps) {
-  const isGroupedCollection = collectionView?.format?.collection_group_by
+  const format = collectionView?.format as BoardFormat | undefined
+  const isGroupedCollection = format?.collection_group_by
 
   if (isGroupedCollection) {
     const collectionGroups = getCollectionGroups(
@@ -30,8 +56,7 @@ export function CollectionViewBoard({
     return collectionGroups.map((group, index) => (
       <CollectionGroup
         key={index}
-        {...group}
-        padding={padding}
+        {...{ ...group, padding }}
         summaryProps={{
           style: {
             paddingLeft: padding
@@ -66,19 +91,18 @@ function Board({
   padding?: number
 }) {
   const { recordMap } = useNotionContext()
+  const format = collectionView?.format as BoardFormat | undefined
+  const boardData = collectionData as BoardData
 
   const {
     board_cover = { type: 'none' },
     board_cover_size = 'medium',
     board_cover_aspect = 'cover'
-  } = collectionView?.format || {}
+  } = format || {}
 
-  const boardGroups =
-    collectionView?.format?.board_columns ||
-    collectionView?.format?.board_groups2 ||
-    []
+  const boardGroups = format?.board_columns || format?.board_groups2 || []
 
-  const boardGroupBy = collectionView?.format?.board_columns_by?.groupBy
+  const boardGroupBy = format?.board_columns_by?.groupBy
 
   const boardStyle = React.useMemo(
     () => ({
@@ -98,15 +122,13 @@ function Board({
       >
         <div className='notion-board-header'>
           <div className='notion-board-header-inner'>
-            {boardGroups.map((p: any, index: number) => {
-              if (!(collectionData as any).board_columns?.results) {
+            {boardGroups.map((p, index) => {
+              if (!boardData.board_columns?.results) {
                 // no groupResults in the data when collection is in a toggle
                 return null
               }
 
-              const group = (collectionData as any).board_columns.results![
-                index
-              ]
+              const group = boardData.board_columns.results[index]
 
               const schema = collection.schema[p.property]
 
@@ -114,18 +136,20 @@ function Board({
                 return null
               }
 
+              const value = group.value?.value
+
+              const label =
+                typeof value === 'object' && boardGroupBy
+                  ? value[boardGroupBy] || value
+                  : value
+
               return (
                 <div className='notion-board-th' key={index}>
                   <div className='notion-board-th-body'>
-                    {group.value?.value ? (
+                    {value ? (
                       <Property
                         schema={schema}
-                        data={[
-                          [
-                            group.value?.value[boardGroupBy] ||
-                              group.value?.value
-                          ]
-                        ]}
+                        data={[[label as string]]}
                         collection={collection}
                       />
                     ) : (
@@ -146,16 +170,17 @@ function Board({
         <div className='notion-board-header-placeholder' />
 
         <div className='notion-board-body'>
-          {boardGroups.map((p: any, index: number) => {
-            const boardResults = (collectionData as any).board_columns?.results
+          {boardGroups.map((p, index) => {
+            const boardResults = boardData.board_columns?.results
             if (!boardResults) return null
             if (!p?.value?.type) return null
 
             const schema = collection.schema[p.property]
 
-            const group = (collectionData as any)[
-              `results:${p?.value?.type}:${p?.value?.value || 'uncategorized'}`
-            ]
+            const group =
+              boardData[
+                `results:${p?.value?.type}:${stringifyCollectionGroup(p.value.value || 'uncategorized')}`
+              ]
 
             if (!group || !schema || p.hidden) {
               return null
@@ -178,7 +203,7 @@ function Board({
                       cover={board_cover}
                       coverSize={board_cover_size}
                       coverAspect={board_cover_aspect}
-                      properties={collectionView.format?.board_properties}
+                      properties={format?.board_properties}
                       key={blockId}
                     />
                   )
