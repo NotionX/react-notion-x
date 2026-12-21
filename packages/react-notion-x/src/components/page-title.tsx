@@ -3,7 +3,7 @@ import { getBlockTitle } from 'notion-utils'
 import React from 'react'
 
 import { useNotionContext } from '../context'
-import { cs } from '../utils'
+import { cs, getTitleDecoration } from '../utils'
 import { PageIcon } from './page-icon'
 import { Text } from './text'
 
@@ -48,7 +48,9 @@ export function PageTitleImpl({
     )
   }
 
-  if (!block.properties?.title) {
+  const title = getTitleDecoration(block)
+
+  if (!title) {
     return null
   }
 
@@ -61,7 +63,7 @@ export function PageTitleImpl({
       />
 
       <span className='notion-page-title-text'>
-        <Text value={block.properties?.title} block={block} />
+        <Text value={title} block={block} />
       </span>
     </span>
   )
