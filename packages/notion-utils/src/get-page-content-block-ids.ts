@@ -2,6 +2,25 @@ import type * as types from 'notion-types'
 
 import { getBlockValue } from './get-block-value'
 
+function isArray(value: unknown): value is unknown[] {
+  return Array.isArray(value)
+}
+
+function readPageReference(value: unknown): string | undefined {
+  if (!isArray(value)) return undefined
+  const decorations = value[1]
+  if (!isArray(decorations)) return undefined
+  const reference = decorations[0]
+
+  if (
+    isArray(reference) &&
+    reference[0] === 'p' &&
+    typeof reference[1] === 'string'
+  ) {
+    return reference[1]
+  }
+}
+
 /**
  * Gets the IDs of all blocks contained on a page starting from a root block ID.
  */
@@ -19,43 +38,46 @@ export const getPageContentBlockIds = (
     const block = getBlockValue(recordMap.block[blockId])
     if (!block) return
 
-    const { content, type, properties, format } = block
+    const { content, type } = block
+    const format: unknown = block.format
+    const properties: unknown = block.properties
 
-    if (properties) {
-      // TODO: this needs some love, especially for resolving relation properties
-      // see this collection_view_page for an example: 8a586d253f984b85b48254da84465d23
-      for (const key of Object.keys(properties)) {
-        const p = properties[key]
-        if (!p) continue
+    if (properties && typeof properties === 'object') {
+      for (const property of Object.values(properties) as unknown[]) {
+        if (!isArray(property)) continue
 
-        for (const d of p) {
-          const value = d?.[0]?.[1]?.[0]
+        for (const decoration of property) {
+          const reference = readPageReference(
+            isArray(decoration) ? decoration[0] : undefined
+          )
 
-          if (value?.[0] === 'p' && value[1]) {
-            addContentBlocks(value[1])
-          }
+          if (reference) addContentBlocks(reference)
         }
 
-        // [["‣", [["p", "841918aa-f2a3-4d4c-b5ad-64b0f57c47b8"]]]]
-        const value = p?.[0]?.[1]?.[0]
-
-        if (value?.[0] === 'p' && value[1]) {
-          addContentBlocks(value[1])
-        }
+        // Direct page mentions also appear as a decoration in a property.
+        const reference = readPageReference(property[0])
+        if (reference) addContentBlocks(reference)
       }
     }
 
-    if (format) {
-      const referenceId = format.transclusion_reference_pointer?.id
+    if (format && typeof format === 'object') {
+      for (const key of [
+        'transclusion_reference_pointer',
+        'alias_pointer'
+      ] as const) {
+        if (!(key in format)) continue
 
-      if (referenceId) {
-        addContentBlocks(referenceId)
-      }
+        const pointer: unknown = (format as Record<string, unknown>)[key]
 
-      const aliasId = (format as any).alias_pointer?.id
-
-      if (aliasId) {
-        addContentBlocks(aliasId)
+        if (
+          pointer &&
+          typeof pointer === 'object' &&
+          'id' in pointer &&
+          typeof pointer.id === 'string' &&
+          pointer.id
+        ) {
+          addContentBlocks(pointer.id)
+        }
       }
     }
 

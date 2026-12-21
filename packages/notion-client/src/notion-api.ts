@@ -7,7 +7,11 @@ import {
   parsePageId,
   uuidToId
 } from 'notion-utils'
-import { type FetchOptions as OfetchOptions, ofetch } from 'ofetch'
+import {
+  type FetchOptions as OfetchOptions,
+  ofetch,
+  type ResponseType
+} from 'ofetch'
 import pMap from 'p-map'
 
 import type * as types from './types'
@@ -16,6 +20,41 @@ import {
   defaultRetryStatusCodes,
   getRetryDelay
 } from './retry'
+
+interface CollectionLoaderView {
+  type?: notion.CollectionViewType
+  format?: {
+    board_columns_by?: unknown
+    collection_group_by?: unknown
+    property_filters?: Array<{
+      filter?: { filter?: unknown; property?: string }
+    }>
+    board_columns?: CollectionLoaderGroup[]
+    collection_groups?: CollectionLoaderGroup[]
+  }
+  query2?: {
+    [key: string]: unknown
+    filter?: { filters?: unknown[] }
+  }
+}
+
+interface CollectionLoaderGroup {
+  property: string
+  value: {
+    type: string
+    value?: unknown
+  }
+}
+
+function getProperty(value: unknown, key: string): unknown {
+  if (typeof value === 'object' && value !== null) {
+    return (value as Record<string, unknown>)[key]
+  }
+}
+
+function arrayAt(value: unknown, index: number): unknown {
+  return Array.isArray(value) ? (value as unknown[])[index] : undefined
+}
 
 const getNotionFileUrls = (
   value: unknown,
@@ -172,6 +211,12 @@ export class NotionAPI {
           ofetchOptions
         ).then((res) => res.recordMap.block)
 
+        // Deleted or inaccessible children may be omitted by Notion.
+        // Stop retrying the same batch when the server makes no progress.
+        if (!pendingBlockIds.some((id) => newBlocks[id])) {
+          break
+        }
+
         recordMap.block = { ...recordMap.block, ...newBlocks }
       }
     }
@@ -257,18 +302,25 @@ export class NotionAPI {
               ...collectionData.recordMap.notion_user
             }
 
-            recordMap.collection_query![collectionId] = {
-              ...recordMap.collection_query![collectionId],
-              [collectionViewId]: (collectionData.result as any)?.reducerResults
+            const { reducerResults } = (collectionData.result ??
+              {}) as unknown as {
+              reducerResults?: notion.CollectionQueryResult
             }
-          } catch (err: any) {
+
+            if (reducerResults) {
+              recordMap.collection_query[collectionId] = {
+                ...recordMap.collection_query[collectionId],
+                [collectionViewId]: reducerResults
+              }
+            }
+          } catch (err) {
             // It's possible for public pages to link to private collections,
             // in which case Notion returns a 400 error. This may be that or it
             // may be something else.
             console.warn(
               'NotionAPI collectionQuery error',
               { pageId, collectionId, collectionViewId },
-              err.message
+              err instanceof Error ? err.message : err
             )
 
             if (throwOnCollectionErrors) {
@@ -371,7 +423,7 @@ export class NotionAPI {
         ).then((res) => res.recordMap.block)
 
         recordMap.block = { ...recordMap.block, ...newBlocks }
-      } catch (err: any) {
+      } catch (err) {
         console.warn(
           'NotionAPI getBlocks error during fetchRelationPages:',
           err
@@ -384,19 +436,22 @@ export class NotionAPI {
   }
 
   extractRelationPageIdsFromBlock = (
-    blockValue: any,
-    collectionSchema: any
+    blockValue: unknown,
+    collectionSchema: unknown
   ): Set<string> => {
     const pageIds = new Set<string>()
 
-    for (const propertyId of Object.keys(blockValue.properties || {})) {
-      const schema = collectionSchema[propertyId]
+    const properties = getProperty(blockValue, 'properties')
+    if (!properties || typeof properties !== 'object') return pageIds
 
-      if (schema?.type === 'relation') {
-        const decorations = blockValue.properties[propertyId]
+    for (const [propertyId, decorations] of Object.entries(properties) as Array<
+      [string, unknown]
+    >) {
+      const schema = getProperty(collectionSchema, propertyId)
 
+      if (getProperty(schema, 'type') === 'relation') {
         if (Array.isArray(decorations)) {
-          for (const decoration of decorations) {
+          for (const decoration of decorations as unknown[]) {
             if (
               Array.isArray(decoration) &&
               decoration.length > 1 &&
@@ -449,11 +504,12 @@ export class NotionAPI {
       const primaryUrl =
         block.type === 'page'
           ? block.format?.page_cover
-          : block.properties?.source?.[0]?.[0]
+          : arrayAt(arrayAt(getProperty(block.properties, 'source'), 0), 0)
 
-      const primaryNotionFileUrl = primaryUrl
-        ? getStableNotionFileSource(primaryUrl)
-        : undefined
+      const primaryNotionFileUrl =
+        typeof primaryUrl === 'string'
+          ? getStableNotionFileSource(primaryUrl)
+          : undefined
 
       return Array.from(
         getNotionFileUrls([primaryUrl, block.format, block.properties])
@@ -527,7 +583,7 @@ export class NotionAPI {
   public async getCollectionData(
     collectionId: string,
     collectionViewId: string,
-    collectionView?: any,
+    collectionViewInput?: unknown,
     {
       limit = 999,
       searchQuery = '',
@@ -546,6 +602,10 @@ export class NotionAPI {
       ofetchOptions?: OfetchOptions
     } = {}
   ) {
+    const collectionView = collectionViewInput as
+      | CollectionLoaderView
+      | undefined
+
     const type = collectionView?.type
     const isBoardType = type === 'board'
 
@@ -553,18 +613,16 @@ export class NotionAPI {
       ? collectionView?.format?.board_columns_by
       : collectionView?.format?.collection_group_by
 
-    let filters = []
+    let filters: unknown[] = []
 
     if (collectionView?.format?.property_filters) {
-      filters = collectionView.format?.property_filters.map(
-        (filterObj: any) => {
-          //get the inner filter
-          return {
-            filter: filterObj?.filter?.filter,
-            property: filterObj?.filter?.property
-          }
+      filters = collectionView.format?.property_filters.map((filterObj) => {
+        //get the inner filter
+        return {
+          filter: filterObj?.filter?.filter,
+          property: filterObj?.filter?.property
         }
-      )
+      })
     }
 
     // Fixes formula filters from not working
@@ -572,7 +630,7 @@ export class NotionAPI {
       filters.push(...collectionView.query2.filter.filters)
     }
 
-    let loader: any = {
+    let loader: Record<string, unknown> = {
       type: 'reducer',
       reducers: {
         collection_group_results: {
@@ -609,7 +667,7 @@ export class NotionAPI {
         undefined: 'is_empty'
       }
 
-      const reducersQuery: Record<string, any> = {}
+      const reducersQuery: Record<string, unknown> = {}
 
       for (const group of groups) {
         const {
@@ -632,19 +690,21 @@ export class NotionAPI {
                 }
 
           const isUncategorizedValue = value === undefined
-          const isDateValue = value?.range
+          const range = getProperty(value, 'range')
+          const innerValue = getProperty(value, 'value')
 
           // TODO: review dates reducers
           const queryLabel = isUncategorizedValue
             ? 'uncategorized'
-            : isDateValue
-              ? value.range?.start_date || value.range?.end_date
-              : value?.value || value
+            : range
+              ? getProperty(range, 'start_date') ||
+                getProperty(range, 'end_date')
+              : innerValue || value
 
           const queryValue =
-            !isUncategorizedValue && (isDateValue || value?.value || value)
+            !isUncategorizedValue && (range || innerValue || value)
 
-          reducersQuery[`${iterator}:${type}:${queryLabel}`] = {
+          reducersQuery[`${iterator}:${type}:${String(queryLabel)}`] = {
             ...iteratorProps,
             filter: {
               operator: 'and',
@@ -681,7 +741,7 @@ export class NotionAPI {
             ...(collectionView?.query2?.filter && {
               filter: collectionView?.query2?.filter
             }),
-            groupSortPreference: groups.map((group: any) => ({
+            groupSortPreference: groups.map((group) => ({
               property: group?.property,
               value: {
                 type: group?.value?.type,
@@ -719,7 +779,7 @@ export class NotionAPI {
     //   )
     // }
 
-    const headers: any = {}
+    const headers: Record<string, string> = {}
 
     if (spaceId) {
       headers['x-notion-space-id'] = spaceId
@@ -865,25 +925,30 @@ export class NotionAPI {
     method?: 'GET' | 'POST'
     apiBaseUrl?: string
     ofetchOptions?: OfetchOptions
-    headers?: any
+    headers?: HeadersInit
   }): Promise<T> {
-    const headers: any = {
-      'User-Agent':
-        'notion-client (+https://github.com/NotionX/react-notion-x)',
-      ...clientHeaders,
-      // oxlint-disable-next-line typescript/no-misused-spread
-      ...this._ofetchOptions?.headers,
-      // oxlint-disable-next-line typescript/no-misused-spread
-      ...ofetchOptions?.headers,
-      'Content-Type': 'application/json'
+    const headers = new Headers({
+      'User-Agent': 'notion-client (+https://github.com/NotionX/react-notion-x)'
+    })
+
+    for (const source of [
+      clientHeaders,
+      this._ofetchOptions?.headers,
+      ofetchOptions?.headers
+    ]) {
+      new Headers(source).forEach((value, name) => {
+        headers.set(name, value)
+      })
     }
 
+    headers.set('Content-Type', 'application/json')
+
     if (this._authToken) {
-      headers.cookie = `token_v2=${this._authToken}`
+      headers.set('cookie', `token_v2=${this._authToken}`)
     }
 
     if (this._activeUser) {
-      headers['x-notion-active-user-header'] = this._activeUser
+      headers.set('x-notion-active-user-header', this._activeUser)
     }
 
     const url = `${apiBaseUrl}/${endpoint}`
@@ -913,7 +978,7 @@ export class NotionAPI {
 
     const maxRetries = typeof retry === 'number' ? retry : defaultMaxRetries
 
-    const res = ofetch(url, {
+    const res = ofetch<T, ResponseType>(url, {
       method,
       mode: 'no-cors',
       retryStatusCodes: defaultRetryStatusCodes,
@@ -925,6 +990,6 @@ export class NotionAPI {
       retry
     })
 
-    return res
+    return (await res) as T
   }
 }

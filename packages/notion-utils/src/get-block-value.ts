@@ -13,17 +13,21 @@ import type {
 export function getBlockValue<
   T extends Block | Collection | CollectionView | User
 >(block: T | NotionMapBox<T> | undefined): T | undefined {
-  if (!block) {
-    return undefined
+  let value: unknown = block
+
+  while (typeof value === 'object' && value !== null) {
+    if ('value' in value && value.value) {
+      value = value.value
+      continue
+    }
+
+    if ('id' in value && value.id) {
+      // Notion's outer boxes contain the same value T as a raw record.
+      return value as T
+    }
+
+    break
   }
 
-  if ((block as any).value) {
-    return getBlockValue((block as any).value)
-  }
-
-  if (!(block as any).id) {
-    return undefined
-  }
-
-  return block as any as T
+  return undefined
 }

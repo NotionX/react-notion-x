@@ -161,6 +161,78 @@ test('NotionAPI.addSignedUrls preserves nullable response alignment', async () =
   )
 })
 
+test('NotionAPI.getPage stops retrying when a child is unavailable', async () => {
+  const pageId = '067dd719-a912-471e-a9a3-ac10710e7fdf'
+  const missingChild = '967dd719-a912-471e-a9a3-ac10710e7fdf'
+  const api = new NotionAPI()
+
+  const rawPage = {
+    recordMap: {
+      block: {
+        [pageId]: {
+          role: 'reader',
+          value: { id: pageId, type: 'page', content: [missingChild] }
+        }
+      }
+    }
+  } as unknown as Awaited<ReturnType<NotionAPI['getPageRaw']>>
+
+  vi.spyOn(api, 'getPageRaw').mockResolvedValue(rawPage)
+
+  const getBlocks = vi
+    .spyOn(api, 'getBlocks')
+    .mockResolvedValueOnce({
+      ...rawPage,
+      recordMap: { ...rawPage.recordMap, block: {} }
+    })
+    .mockRejectedValue(new Error('unexpected duplicate child request'))
+
+  const result = await api.getPage(pageId, {
+    fetchCollections: false,
+    signFileUrls: false
+  })
+
+  expect(getBlocks).toHaveBeenCalledExactlyOnceWith([missingChild], undefined)
+  expect(result.block[pageId]).toBeDefined()
+  expect(result.block[missingChild]).toBeUndefined()
+})
+
+test('NotionAPI.fetch combines HeadersInit options before sending the request', async () => {
+  const stop = new Error('captured request')
+
+  const api = new NotionAPI({
+    activeUser: 'test-user',
+    ofetchOptions: {
+      headers: [
+        ['X-Order', 'client'],
+        ['X-Client', 'true']
+      ]
+    }
+  })
+
+  await expect(
+    api.fetch({
+      endpoint: 'loadPageChunk',
+      headers: { 'X-Order': 'base', 'X-Base': 'true' },
+      ofetchOptions: {
+        headers: new Headers({ 'x-order': 'call' }),
+        onRequest({ options }) {
+          expect(options.headers.get('x-order')).toBe('call')
+          expect(options.headers.get('x-client')).toBe('true')
+          expect(options.headers.get('x-base')).toBe('true')
+
+          expect(options.headers.get('x-notion-active-user-header')).toBe(
+            'test-user'
+          )
+
+          expect(options.headers.get('content-type')).toBe('application/json')
+          throw stop
+        }
+      }
+    })
+  ).rejects.toBe(stop)
+})
+
 const pageIdFixturesSuccess = [
   '78fc5a4b88d74b0e824e29407e9f1ec1',
   '067dd719-a912-471e-a9a3-ac10710e7fdf',
