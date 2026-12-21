@@ -1,5 +1,5 @@
 import type * as types from 'notion-types'
-import { getBlockValue, notionImageProxyOrigin } from 'notion-utils'
+import { notionImageProxyOrigin } from 'notion-utils'
 import React from 'react'
 
 import { useNotionContext } from '../context'
@@ -38,6 +38,18 @@ interface AutomationActionValue {
       value: string
     }>
   }
+}
+
+type AutomationRecordMap = types.ExtendedRecordMap & {
+  automation?: types.NotionMap<AutomationValue>
+  automation_action?: types.NotionMap<AutomationActionValue>
+}
+
+function readAutomation<T extends { id: string }>(
+  entry: T | types.NotionMapBox<T> | undefined
+): T | undefined {
+  if (entry && 'value' in entry) return readAutomation(entry.value)
+  return entry?.id ? entry : undefined
 }
 
 export function Button({
@@ -81,9 +93,8 @@ export function Button({
 
   // Get automation data — use getBlockValue to handle double-nested
   // value.value format from the Notion API
-  const automation = getBlockValue(
-    (recordMap as any).automation?.[automationId]
-  ) as AutomationValue | undefined
+  const automationMap = recordMap as AutomationRecordMap
+  const automation = readAutomation(automationMap.automation?.[automationId])
 
   if (!automation) {
     // Fallback to title if no automation found
@@ -130,9 +141,9 @@ export function Button({
       return
     }
 
-    const actionData = getBlockValue(
-      (recordMap as any).automation_action?.[firstActionId]
-    ) as AutomationActionValue | undefined
+    const actionData = readAutomation(
+      automationMap.automation_action?.[firstActionId]
+    )
 
     if (!actionData) {
       console.warn('No action data found for ID:', firstActionId)
@@ -169,16 +180,15 @@ export function Button({
           try {
             // Try to use webhook proxy if available
             if (typeof window !== 'undefined' && '/api/webhook-proxy') {
-              const pageBlockId = Object.keys(recordMap.block || {}).find(
-                (id) => {
-                  const b = recordMap.block[id]?.value
-                  return b && 'type' in b && b.type === 'page'
-                }
-              )
+              const pageBlock = Object.values(recordMap.block || {})
+                .map((entry) => {
+                  const block = entry.value
 
-              const pageBlock = pageBlockId
-                ? (recordMap.block[pageBlockId]?.value as any)
-                : null
+                  return 'type' in block && block.type === 'page'
+                    ? block
+                    : undefined
+                })
+                .find((block) => block !== undefined)
 
               if (!pageBlock) {
                 console.warn('No page block found for webhook payload')
@@ -238,7 +248,7 @@ export function Button({
                       id: 'title',
                       type: 'title',
                       title: pageBlock.properties?.title
-                        ? pageBlock.properties.title.map((t: any) => {
+                        ? pageBlock.properties.title.map((t) => {
                             const text = typeof t === 'string' ? t : t[0] || ''
 
                             return {
@@ -291,9 +301,15 @@ export function Button({
                 body: JSON.stringify({ url: webhookUrl, payload, headers })
               })
 
-              const result: any = await response.json()
+              const result: unknown = await response.json()
 
-              if (!response.ok || !result.success) {
+              const success =
+                typeof result === 'object' &&
+                result !== null &&
+                'success' in result &&
+                Boolean(result.success)
+
+              if (!response.ok || !success) {
                 console.error('Webhook request failed:', result)
               } else {
                 console.log('Webhook sent successfully:', result)
@@ -328,7 +344,7 @@ export function Button({
           isSuccess ? 'notion-success' : '',
           className
         )}
-        onClick={handleClick}
+        onClick={(event) => void handleClick(event)}
         title={buttonText}
         disabled={isLoading}
       >

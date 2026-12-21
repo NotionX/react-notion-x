@@ -10,40 +10,52 @@ import { SearchIcon } from '../icons/search-icon'
 import { cs } from '../utils'
 import { PageTitle } from './page-title'
 
-export class SearchDialog extends React.Component<{
+interface SearchDialogProps {
   isOpen: boolean
   rootBlockId: string
   onClose: () => void
   searchNotion: (params: types.SearchParams) => Promise<types.SearchResults>
-}> {
-  constructor(props: {
-    isOpen: boolean
-    rootBlockId: string
-    onClose: () => void
-    searchNotion: (params: types.SearchParams) => Promise<types.SearchResults>
-  }) {
-    super(props)
-    this._inputRef = React.createRef()
-  }
+}
 
+interface ResolvedSearch {
+  recordMap: types.ExtendedRecordMap
+  results: { id: string; page: types.Block; highlightHtml?: string }[]
+  total: number
+}
+
+type SearchModal = React.ComponentType<
+  React.PropsWithChildren<{
+    isOpen: boolean
+    contentLabel: string
+    className: string
+    overlayClassName: string
+    onRequestClose: () => void
+    onAfterOpen: () => void
+  }>
+>
+
+export class SearchDialog extends React.Component<SearchDialogProps> {
   override state: {
     isLoading: boolean
     query: string
-    searchResult: any
-    searchError: types.APIError | null
+    searchResult: ResolvedSearch | null
+    searchError: boolean
   } = {
     isLoading: false,
     query: '',
     searchResult: null,
-    searchError: null
+    searchError: false
   }
 
-  _inputRef: any
-  _search: any
+  _inputRef = React.createRef<HTMLInputElement>()
+  _search = throttle(() => void this._searchImpl(), 1000)
 
   override componentDidMount() {
-    this._search = throttle(this._searchImpl.bind(this), 1000)
-    void this._warmupSearch()
+    void this._warmupSearch().catch(() => {})
+  }
+
+  override componentWillUnmount() {
+    this._search.cancel()
   }
 
   override render() {
@@ -56,9 +68,14 @@ export class SearchDialog extends React.Component<{
       <NotionContextConsumer>
         {(ctx) => {
           const { components, defaultPageIcon, mapPageUrl } = ctx
+          const Modal = components.Modal as SearchModal
+
+          const PageLink = components.PageLink as React.ComponentType<
+            React.PropsWithChildren<{ className: string; href: string }>
+          >
 
           return (
-            <components.Modal
+            <Modal
               isOpen={isOpen}
               contentLabel='Search'
               className='notion-search'
@@ -87,6 +104,9 @@ export class SearchDialog extends React.Component<{
                   {query && (
                     <div
                       role='button'
+                      tabIndex={0}
+                      aria-label='Clear search'
+                      onKeyDown={this._onClearKeyDown}
                       className='clearButton'
                       onClick={this._onClearQuery}
                     >
@@ -104,8 +124,8 @@ export class SearchDialog extends React.Component<{
                         recordMap={searchResult.recordMap}
                       >
                         <div className='resultsPane'>
-                          {searchResult.results.map((result: any) => (
-                            <components.PageLink
+                          {searchResult.results.map((result) => (
+                            <PageLink
                               key={result.id}
                               className={cs('result', 'notion-page-link')}
                               href={mapPageUrl(
@@ -119,15 +139,15 @@ export class SearchDialog extends React.Component<{
                                 defaultIcon={defaultPageIcon}
                               />
 
-                              {result.highlight?.html && (
+                              {result.highlightHtml && (
                                 <div
                                   className='notion-search-result-highlight'
                                   dangerouslySetInnerHTML={{
-                                    __html: result.highlight.html
+                                    __html: result.highlightHtml
                                   }}
                                 />
                               )}
-                            </components.PageLink>
+                            </PageLink>
                           ))}
                         </div>
 
@@ -158,7 +178,7 @@ export class SearchDialog extends React.Component<{
                   </div>
                 )}
               </div>
-            </components.Modal>
+            </Modal>
           )
         }}
       </NotionContextConsumer>
@@ -171,20 +191,31 @@ export class SearchDialog extends React.Component<{
     }
   }
 
-  _onChangeQuery = (e: any) => {
-    const query = e.target.value
+  _onChangeQuery = (event: React.ChangeEvent<HTMLInputElement>) => {
+    this._setQuery(event.currentTarget.value)
+  }
+
+  _setQuery = (query: string) => {
     this.setState({ query })
 
     if (!query.trim()) {
-      this.setState({ isLoading: false, searchResult: null, searchError: null })
-      return
+      this.setState({
+        isLoading: false,
+        searchResult: null,
+        searchError: false
+      })
     } else {
       this._search()
     }
   }
 
-  _onClearQuery = () => {
-    this._onChangeQuery({ target: { value: '' } })
+  _onClearQuery = () => this._setQuery('')
+
+  _onClearKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      this._onClearQuery()
+    }
   }
 
   _warmupSearch = async () => {
@@ -204,65 +235,67 @@ export class SearchDialog extends React.Component<{
     const { query } = this.state
 
     if (!query.trim()) {
-      this.setState({ isLoading: false, searchResult: null, searchError: null })
+      this.setState({
+        isLoading: false,
+        searchResult: null,
+        searchError: false
+      })
+
       return
     }
 
     this.setState({ isLoading: true })
 
-    const result: any = await searchNotion({
-      query,
-      ancestorId: rootBlockId
-    })
+    let searchResult: ResolvedSearch | null = null
+    let searchError = false
 
-    let searchResult: any = null // TODO
-    let searchError: types.APIError | null = null
+    try {
+      const result = await searchNotion({
+        query,
+        ancestorId: rootBlockId
+      })
 
-    if (result.error || result.errorId) {
-      searchError = result
-    } else {
-      searchResult = { ...result }
+      if (
+        ('error' in result && result.error) ||
+        ('errorId' in result && result.errorId)
+      ) {
+        searchError = true
+      } else {
+        const recordMap: types.ExtendedRecordMap = {
+          collection_query: {},
+          signed_urls: {},
+          ...result.recordMap,
+          collection: result.recordMap.collection ?? {},
+          collection_view: result.recordMap.collection_view ?? {},
+          notion_user: result.recordMap.notion_user ?? {}
+        }
 
-      const results = searchResult.results
-        .map((result: any) => {
-          const block = getBlockValue(searchResult.recordMap.block[result.id])
-          if (!block) return
+        const results = new Map<string, ResolvedSearch['results'][number]>()
 
-          const title = getBlockTitle(block, searchResult.recordMap)
+        for (const hit of result.results) {
+          const block = getBlockValue(recordMap.block[hit.id])
+          if (!block || !getBlockTitle(block, recordMap)) continue
 
-          if (!title) {
-            return
-          }
+          const page =
+            getBlockParentPage(block, recordMap, { inclusive: true }) || block
 
-          result.title = title
-          result.block = block
-          result.recordMap = searchResult.recordMap
+          if (!page.id) continue
 
-          result.page =
-            getBlockParentPage(block, searchResult.recordMap, {
-              inclusive: true
-            }) || block
+          const highlightHtml = hit.highlight?.text
+            ?.replaceAll(/<gzknfouu>/gi, '<b>')
+            .replaceAll(/<\/gzknfouu>/gi, '</b>')
 
-          if (!result.page.id) {
-            return
-          }
+          results.set(page.id, { id: hit.id, page, highlightHtml })
+        }
 
-          if (result.highlight?.text) {
-            result.highlight.html = result.highlight.text
-              .replaceAll(/<gzknfouu>/gi, '<b>')
-              .replaceAll(/<\/gzknfouu>/gi, '</b>')
-          }
-
-          return result
-        })
-        .filter(Boolean)
-
-      // dedupe results by page id
-      const searchResultsMap = Object.fromEntries(
-        results.map((result: any) => [result.page.id, result])
-      )
-
-      searchResult.results = Object.values(searchResultsMap)
+        searchResult = {
+          recordMap,
+          results: [...results.values()],
+          total: result.total
+        }
+      }
+    } catch {
+      searchError = true
     }
 
     if (this.state.query === query) {
