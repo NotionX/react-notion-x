@@ -38,7 +38,7 @@ export function Breadcrumbs({
     const tempBreadcrumbs = getPageBreadcrumbs(recordMap, block.id)
 
     if (rootOnly) {
-      return [tempBreadcrumbs?.[0]].filter(Boolean)
+      return tempBreadcrumbs?.slice(0, 1) ?? []
     }
 
     return tempBreadcrumbs
@@ -51,32 +51,35 @@ export function Breadcrumbs({
           return null
         }
 
-        const pageLinkProps: any = {}
+        const PageLink = components.PageLink as React.ElementType<
+          React.ComponentPropsWithoutRef<'a'>
+        >
 
-        const componentMap = {
-          pageLink: components.PageLink
-        }
+        const className = cs('breadcrumb', breadcrumb.active && 'active')
 
-        if (breadcrumb.active) {
-          componentMap.pageLink = (props: any) => <div {...props} />
-        } else {
-          pageLinkProps.href = mapPageUrl(breadcrumb.pageId)
-        }
+        const content = (
+          <>
+            {breadcrumb.icon && (
+              <PageIcon className='icon' block={breadcrumb.block} />
+            )}
+            {breadcrumb.title && (
+              <span className='title'>{breadcrumb.title}</span>
+            )}
+          </>
+        )
 
         return (
           <React.Fragment key={breadcrumb.pageId}>
-            <componentMap.pageLink
-              className={cs('breadcrumb', breadcrumb.active && 'active')}
-              {...pageLinkProps}
-            >
-              {breadcrumb.icon && (
-                <PageIcon className='icon' block={breadcrumb.block} />
-              )}
-
-              {breadcrumb.title && (
-                <span className='title'>{breadcrumb.title}</span>
-              )}
-            </componentMap.pageLink>
+            {breadcrumb.active ? (
+              <div className={className}>{content}</div>
+            ) : (
+              <PageLink
+                className={className}
+                href={mapPageUrl(breadcrumb.pageId)}
+              >
+                {content}
+              </PageLink>
+            )}
 
             {index < breadcrumbs.length - 1 && (
               <span className='spacer'>/</span>
@@ -139,8 +142,15 @@ export function Search({
       {hasSearch && (
         <div
           role='button'
+          tabIndex={0}
           className={cs('breadcrumb', 'button', 'notion-search-button')}
           onClick={onOpenSearch}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              onOpenSearch()
+            }
+          }}
         >
           <SearchIcon className='searchIcon' />
 

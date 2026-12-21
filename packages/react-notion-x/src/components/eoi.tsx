@@ -5,6 +5,21 @@ import SvgTypeGitHub from '../icons/type-github'
 import { cs, formatNotionDateTime } from '../utils'
 import { MentionPreviewCard } from './mention-preview-card'
 
+function readAttribute(attributes: unknown, id: string): unknown {
+  if (!Array.isArray(attributes)) return undefined
+
+  const attribute = (attributes as unknown[]).find(
+    (item) => item && typeof item === 'object' && 'id' in item && item.id === id
+  )
+
+  if (!attribute || typeof attribute !== 'object' || !('values' in attribute)) {
+    return undefined
+  }
+
+  const values: unknown = attribute.values
+  return Array.isArray(values) ? values[0] : undefined
+}
+
 // External Object Instance
 export function EOI({
   block,
@@ -16,19 +31,55 @@ export function EOI({
   className?: string
 }) {
   const { components } = useNotionContext()
-  const { original_url, attributes, domain } = block?.format || {}
 
-  if (!original_url || !attributes) {
+  const Link = components.Link as React.ElementType<
+    React.ComponentPropsWithoutRef<'a'>
+  >
+
+  const format: unknown = block.format
+
+  if (
+    !format ||
+    typeof format !== 'object' ||
+    !('original_url' in format) ||
+    typeof format.original_url !== 'string' ||
+    !format.original_url ||
+    !('attributes' in format) ||
+    !format.attributes
+  ) {
     return null
   }
 
-  const title = attributes.find((attr: any) => attr.id === 'title')?.values[0]
-  let owner = attributes.find((attr: any) => attr.id === 'owner')?.values[0]
+  const originalUrl = format.original_url
+  const attributes = format.attributes
 
-  const lastUpdatedAt = attributes.find((attr: any) => attr.id === 'updated_at')
-    ?.values[0]
+  const domain =
+    'domain' in format && typeof format.domain === 'string'
+      ? format.domain
+      : undefined
 
-  const lastUpdated = lastUpdatedAt ? formatNotionDateTime(lastUpdatedAt) : null
+  const rawTitle = readAttribute(attributes, 'title')
+  const rawOwner = readAttribute(attributes, 'owner')
+  const title = typeof rawTitle === 'string' ? rawTitle : ''
+  let owner = typeof rawOwner === 'string' ? rawOwner : undefined
+
+  const update: unknown = readAttribute(attributes, 'updated_at')
+
+  const lastUpdated =
+    update &&
+    typeof update === 'object' &&
+    'start_date' in update &&
+    typeof update.start_date === 'string'
+      ? formatNotionDateTime({
+          type: 'datetime',
+          start_date: update.start_date,
+          start_time:
+            'start_time' in update && typeof update.start_time === 'string'
+              ? update.start_time
+              : undefined
+        })
+      : null
+
   let externalImage: React.ReactNode
 
   switch (domain) {
@@ -54,10 +105,10 @@ export function EOI({
   }
 
   return (
-    <components.Link
+    <Link
       target='_blank'
       rel='noopener noreferrer'
-      href={original_url}
+      href={originalUrl}
       className={cs(
         'notion-external',
         inline ? 'notion-external-mention' : 'notion-external-block notion-row',
@@ -87,6 +138,6 @@ export function EOI({
           />
         )}
       </div>
-    </components.Link>
+    </Link>
   )
 }
