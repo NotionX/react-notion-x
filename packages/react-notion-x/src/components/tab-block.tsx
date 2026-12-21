@@ -4,7 +4,7 @@ import React from 'react'
 
 import { Block, type BlockProps } from '../block'
 import { useNotionContext } from '../context'
-import { cs } from '../utils'
+import { cs, getTitleDecoration } from '../utils'
 
 export type TabBlockProps = Omit<BlockProps, 'children'> & {
   block: types.TabBlock
@@ -109,9 +109,9 @@ export function TabBlock(props: TabBlockProps) {
                 {tabIds.map((tabId, i) => {
                   const tabLabelBlock = getBlockValue(recordMap.block[tabId])
 
-                  const rawTitle = tabLabelBlock
-                    ? getTextContent(tabLabelBlock.properties?.title)
-                    : ''
+                  const rawTitle = getTextContent(
+                    getTitleDecoration(tabLabelBlock)
+                  )
 
                   const label =
                     rawTitle.trim() !== '' ? rawTitle : `Tab ${i + 1}`

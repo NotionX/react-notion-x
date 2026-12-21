@@ -1,4 +1,21 @@
+import type { Block, Decoration } from 'notion-types'
+
 export { formatDate, formatNotionDateTime, isUrl } from 'notion-utils'
+
+export function getTitleDecoration(
+  block: Block | undefined
+): Decoration[] | undefined {
+  const properties: unknown = block?.properties
+
+  if (
+    properties &&
+    typeof properties === 'object' &&
+    'title' in properties &&
+    Array.isArray(properties.title)
+  ) {
+    return properties.title as Decoration[]
+  }
+}
 
 export const cs = (...classes: Array<string | undefined | false>) =>
   classes.filter((a) => !!a).join(' ')
