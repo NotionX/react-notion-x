@@ -1,3 +1,4 @@
+import type { PropertyMap } from 'notion-types'
 import { getBlockValue } from 'notion-utils'
 import React from 'react'
 
@@ -13,6 +14,20 @@ import { TableCellTooltip } from './table-cell-tooltip'
 
 const defaultBlockIds: string[] = []
 
+interface TableProperty {
+  property: string
+  visible?: boolean
+  width?: number
+  wrap?: boolean
+}
+
+interface TableFormat {
+  collection_group_by?: unknown
+  table_wrap?: boolean
+  inline_collection_first_load_limit?: { limit?: number }
+  table_properties?: TableProperty[]
+}
+
 export function CollectionViewTable({
   collection,
   collectionView,
@@ -20,7 +35,8 @@ export function CollectionViewTable({
   padding,
   width
 }: CollectionViewProps) {
-  const isGroupedCollection = collectionView?.format?.collection_group_by
+  const format = collectionView?.format as TableFormat | undefined
+  const isGroupedCollection = format?.collection_group_by
 
   if (isGroupedCollection) {
     const collectionGroups = getCollectionGroups(
@@ -32,9 +48,7 @@ export function CollectionViewTable({
     return collectionGroups.map((group, index) => (
       <CollectionGroup
         key={index}
-        {...group}
-        padding={padding}
-        width={width}
+        {...{ ...group, padding, width }}
         collectionViewComponent={(props) => (
           <Table {...props} padding={padding} width={width} />
         )}
@@ -78,11 +92,12 @@ function Table({
   const [isExpanded, setIsExpanded] = React.useState(false)
 
   // View-level wrap default; absence means false (Notion convention)
-  const tableWrap = collectionView.format?.table_wrap ?? false
+  const format = collectionView.format as TableFormat | undefined
+  const tableWrap = format?.table_wrap ?? false
 
   const tableRef = React.useRef<HTMLDivElement | null>(null)
 
-  const { inline_collection_first_load_limit } = collectionView.format || {}
+  const { inline_collection_first_load_limit } = format || {}
   const loadLimit = inline_collection_first_load_limit?.limit
   const shouldLimit = typeof loadLimit === 'number'
 
@@ -106,11 +121,11 @@ function Table({
     paddingRight: padding
   })
 
-  let properties = []
+  let properties: TableProperty[]
 
-  if (collectionView.format?.table_properties) {
-    properties = collectionView.format.table_properties.filter(
-      (p: any) => p.visible && collection.schema[p.property]
+  if (format?.table_properties) {
+    properties = format.table_properties.filter(
+      (p) => p.visible && collection.schema[p.property]
     )
   } else {
     properties = [{ property: 'title' }].concat(
@@ -127,7 +142,7 @@ function Table({
           <>
             <div className='notion-table-header'>
               <div className='notion-table-header-inner'>
-                {properties.map((p: any) => {
+                {properties.map((p) => {
                   const schema = collection.schema?.[p.property]
                   const isTitle = p.property === 'title'
                   const style: React.CSSProperties = {}
@@ -162,10 +177,14 @@ function Table({
             <div className='notion-table-body'>
               {visibleBlockIds?.map((blockId) => (
                 <div className='notion-table-row' key={blockId}>
-                  {properties.map((p: any) => {
+                  {properties.map((p) => {
                     const schema = collection.schema?.[p.property]
                     const block = getBlockValue(recordMap.block[blockId])
-                    const data = block?.properties?.[p.property]
+
+                    const data = (
+                      block?.properties as PropertyMap | undefined
+                    )?.[p.property]
+
                     const isTitle = p.property === 'title'
                     const style: React.CSSProperties = {}
 
@@ -213,6 +232,14 @@ function Table({
       {showLoadMore && (
         <div
           className='notion-collection-load-more'
+          role='button'
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              setIsExpanded(true)
+            }
+          }}
           onClick={() => setIsExpanded(true)}
         >
           <svg
