@@ -37,13 +37,7 @@ export class NotionCompatAPI {
       parentMap
     })
 
-    ;(recordMap as any).raw = {
-      page,
-      block,
-      children
-    }
-
-    return recordMap
+    return Object.assign(recordMap, { raw: { page, block, children } })
   }
 
   async resolvePage(
@@ -117,6 +111,9 @@ export class NotionCompatAPI {
                   }
 
                   break
+                case 'block_id':
+                case 'workspace':
+                  break
               }
             }
 
@@ -144,8 +141,12 @@ export class NotionCompatAPI {
               blockMap[child.id] = childBlock
               parentMap[child.id] = blockId
 
-              const details: any =
-                childBlock[childBlock.type as keyof types.Block]
+              const details = (
+                childBlock as unknown as Record<
+                  string,
+                  { rich_text?: types.RichText } | undefined
+                >
+              )[childBlock.type]
 
               if (details?.rich_text) {
                 const richTextMentions = details.rich_text.filter(
@@ -166,6 +167,13 @@ export class NotionCompatAPI {
                       void processBlock(databaseId, { shallow: true })
                       break
                     }
+                    case 'custom_emoji':
+                    case 'date':
+                    case 'link_mention':
+                    case 'link_preview':
+                    case 'template_mention':
+                    case 'user':
+                      break
                   }
                 }
               }
@@ -185,6 +193,8 @@ export class NotionCompatAPI {
                     })
 
                     break
+                  case 'comment_id':
+                    break
                 }
               }
 
@@ -196,8 +206,12 @@ export class NotionCompatAPI {
               }
             }
           }
-        } catch (err: any) {
-          console.warn('failed resolving block', blockId, err.message)
+        } catch (err) {
+          console.warn(
+            'failed resolving block',
+            blockId,
+            err instanceof Error ? err.message : err
+          )
         } finally {
           pendingBlockIds.delete(blockId)
         }

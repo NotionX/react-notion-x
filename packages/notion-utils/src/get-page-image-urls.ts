@@ -36,31 +36,13 @@ export const getPageImageUrls = (
           }
         }
 
-        if ((block.format as any)?.page_cover) {
-          const source = (block.format as any).page_cover
+        const format: unknown = block.format
 
-          images.push({
-            block,
-            url: source
-          })
-        }
-
-        if ((block.format as any)?.bookmark_cover) {
-          const source = (block.format as any).bookmark_cover
-
-          images.push({
-            block,
-            url: source
-          })
-        }
-
-        if ((block.format as any)?.bookmark_icon) {
-          const source = (block.format as any).bookmark_icon
-
-          images.push({
-            block,
-            url: source
-          })
+        if (format && typeof format === 'object') {
+          for (const key of ['page_cover', 'bookmark_cover', 'bookmark_icon']) {
+            const url: unknown = (format as Record<string, unknown>)[key]
+            if (typeof url === 'string' && url) images.push({ block, url })
+          }
         }
 
         const pageIcon = getBlockIcon(block, recordMap)

@@ -5,12 +5,20 @@ import { getBlockParentPage } from './get-block-parent-page'
 import { getBlockTitle } from './get-block-title'
 import { getBlockValue } from './get-block-value'
 
+interface Breadcrumb {
+  block: types.Block
+  active: boolean
+  pageId: string
+  title: string
+  icon?: string | null
+}
+
 export const getPageBreadcrumbs = (
   recordMap: types.ExtendedRecordMap,
   activePageId: string
-): Array<any> | null => {
+): Breadcrumb[] | null => {
   const blockMap = recordMap.block
-  const breadcrumbs = []
+  const breadcrumbs: Breadcrumb[] = []
 
   let currentPageId = activePageId
 
