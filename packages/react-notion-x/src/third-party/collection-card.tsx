@@ -1,4 +1,10 @@
-import type { ImageBlock } from 'notion-types'
+import {
+  isValidElement,
+  type AnchorHTMLAttributes,
+  type ComponentType,
+  type ReactNode
+} from 'react'
+import type { Decoration, ImageBlock } from 'notion-types'
 import { getBlockValue, getTextContent } from 'notion-utils'
 
 import { LazyImage } from '../components/lazy-image'
@@ -30,7 +36,7 @@ export function CollectionCard({
   let coverContent = null
 
   const { page_cover_position = 0.5, card_cover_position = 0.5 } =
-    block.format || ({} as any)
+    block.format || {}
 
   const coverPosition = (1 - page_cover_position) * 100
   const cardCoverPosition = (1 - card_cover_position) * 100
@@ -136,7 +142,15 @@ export function CollectionCard({
     }
   }
 
-  let linkProperties: any[] = []
+  let linkProperties: Decoration[][] = []
+
+  const Link = components.Link as ComponentType<
+    AnchorHTMLAttributes<HTMLAnchorElement>
+  >
+
+  const PageLink = components.PageLink as ComponentType<
+    AnchorHTMLAttributes<HTMLAnchorElement>
+  >
 
   // check if a visible property has a url and we settings are for linking to it for the card
   if (isLinkCollectionToUrlProperty && properties) {
@@ -154,19 +168,10 @@ export function CollectionCard({
       .map((p) => {
         return block.properties?.[p.property as keyof typeof block.properties]
       })
-      .filter((p) => p?.[0])
+      .filter((p): p is Decoration[] => Boolean(p?.[0]))
   }
 
-  let url = null
-
-  if (
-    linkProperties &&
-    linkProperties.length > 0 &&
-    linkProperties[0].length > 0 &&
-    linkProperties[0][0].length > 0
-  ) {
-    url = linkProperties[0][0][0]
-  }
+  const url = linkProperties[0]?.[0]?.[0]
 
   const innerCard = (
     <>
@@ -221,12 +226,21 @@ export function CollectionCard({
         ...ctx.components,
         // Disable <a> tabs in all child components so we don't create invalid DOM
         // trees with stacked <a> tags.
-        Link: (props: any) => {
+        Link: ({ href, children }: AnchorHTMLAttributes<HTMLAnchorElement>) => {
+          const childText = isValidElement<{ children?: ReactNode }>(children)
+            ? children.props.children
+            : undefined
+
+          const label =
+            typeof childText === 'string' || typeof childText === 'number'
+              ? childText
+              : href
+
           return (
-            <form action={props.href} target='_blank'>
+            <form action={href} target='_blank'>
               <input
                 type='submit'
-                value={props?.children?.props?.children ?? props.href}
+                value={label}
                 className='nested-form-link notion-link'
               />
             </form>
@@ -236,7 +250,7 @@ export function CollectionCard({
       }}
     >
       {isLinkCollectionToUrlProperty && url ? (
-        <components.Link
+        <Link
           className={cs(
             'notion-collection-card',
             `notion-collection-card-size-${coverSize}`,
@@ -246,9 +260,9 @@ export function CollectionCard({
           {...rest}
         >
           {innerCard}
-        </components.Link>
+        </Link>
       ) : (
-        <components.PageLink
+        <PageLink
           className={cs(
             'notion-collection-card',
             `notion-collection-card-size-${coverSize}`,
@@ -258,7 +272,7 @@ export function CollectionCard({
           {...rest}
         >
           {innerCard}
-        </components.PageLink>
+        </PageLink>
       )}
     </NotionContextProvider>
   )
