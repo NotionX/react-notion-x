@@ -128,12 +128,14 @@ export async function getAllPagesInSpace(
           }
 
           pages[pageId] = page
-        } catch (err: any) {
+        } catch (err: unknown) {
           console.warn(
             'page load error',
             { pageId, spaceId: rootSpaceId },
-            err.statusCode,
-            err.message
+            err && typeof err === 'object' && 'statusCode' in err
+              ? err.statusCode
+              : undefined,
+            err instanceof Error ? err.message : String(err)
           )
 
           pages[pageId] = null

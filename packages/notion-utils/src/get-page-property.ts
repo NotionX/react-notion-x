@@ -1,4 +1,9 @@
-import type { Block, DateFormat, ExtendedRecordMap } from 'notion-types'
+import type {
+  Block,
+  Decoration,
+  DateFormat,
+  ExtendedRecordMap
+} from 'notion-types'
 
 import { getBlockValue } from './get-block-value'
 import { getTextContent } from './get-text-content'
@@ -52,7 +57,10 @@ export function getPageProperty(
       }
 
       const { type } = s
-      const content = getTextContent(block.properties[propertyId])
+
+      const content = getTextContent(
+        (block.properties as Record<string, Decoration[]>)[propertyId]
+      )
 
       switch (type) {
         case 'created_time':
@@ -62,7 +70,10 @@ export function getPageProperty(
           return content.split(',')
 
         case 'date': {
-          const property = block.properties[propertyId] as [['‣', [DateFormat]]]
+          const property = (block.properties as Record<string, unknown>)[
+            propertyId
+          ] as [['‣', [DateFormat]]]
+
           const formatDate = property[0][1][0][1]
 
           if (formatDate.type === 'datetime') {

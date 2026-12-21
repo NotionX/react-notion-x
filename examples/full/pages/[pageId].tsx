@@ -1,3 +1,4 @@
+import type { GetStaticPropsContext } from 'next'
 import type { ExtendedRecordMap } from 'notion-types'
 import {
   defaultMapPageUrl,
@@ -15,12 +16,15 @@ import {
 } from '../lib/config'
 import * as notion from '../lib/notion'
 
-export const getStaticProps = async (context: any) => {
+export const getStaticProps = async (
+  context: GetStaticPropsContext<{ pageId: string }>
+) => {
   // if (!isDev) {
   //   return { props: {}, revalidate: false }
   // }
 
-  const pageId = context.params.pageId as string
+  const pageId = context.params?.pageId
+  if (!pageId) return { notFound: true as const }
   const recordMap = await notion.getPage(pageId)
 
   // NOTE: this isn't necessary; trying to reduce my vercel bill

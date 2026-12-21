@@ -42,12 +42,14 @@ async function createPreviewImage(url: string): Promise<PreviewImage | null> {
       originalHeight: result.metadata.originalHeight,
       dataURIBase64: result.metadata.dataURIBase64
     }
-  } catch (err: any) {
-    if (err.message === 'Input buffer contains unsupported image format') {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err)
+
+    if (message === 'Input buffer contains unsupported image format') {
       return null
     }
 
-    console.warn('failed to create preview image', url, err.message)
+    console.warn('failed to create preview image', url, message)
     return null
   }
 }

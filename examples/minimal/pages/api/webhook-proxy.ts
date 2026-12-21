@@ -9,9 +9,15 @@ export default async function handler(
   }
 
   try {
-    const { url, payload, headers } = req.body
+    const body: unknown = req.body
 
-    if (!url || !payload) {
+    if (!body || typeof body !== 'object') {
+      return res.status(400).json({ error: 'Missing url or payload' })
+    }
+
+    const { url, payload, headers } = body as Record<string, unknown>
+
+    if (typeof url !== 'string' || !url || !payload) {
       return res.status(400).json({ error: 'Missing url or payload' })
     }
 
@@ -20,7 +26,7 @@ export default async function handler(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        ...headers
+        ...(headers && typeof headers === 'object' ? headers : null)
       },
       body: JSON.stringify(payload)
     })

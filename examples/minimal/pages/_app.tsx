@@ -1,3 +1,4 @@
+import type { AppProps } from 'next/app'
 // core styles shared by all of react-notion-x (required)
 import 'react-notion-x/styles.css'
 import '../styles/globals.css'
@@ -8,7 +9,7 @@ import '../styles/globals.css'
 // used for rendering equations (optional)
 // import 'katex/dist/katex.min.css'
 
-function MyApp({ Component, pageProps }: any) {
+function MyApp({ Component, pageProps }: AppProps) {
   return <Component {...pageProps} />
 }
 

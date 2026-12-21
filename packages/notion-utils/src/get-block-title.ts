@@ -1,12 +1,16 @@
-import type { Block, ExtendedRecordMap } from 'notion-types'
+import type { Block, Decoration, ExtendedRecordMap } from 'notion-types'
 
 import { getBlockCollectionId } from './get-block-collection-id'
 import { getBlockValue } from './get-block-value'
 import { getTextContent } from './get-text-content'
 
 export function getBlockTitle(block: Block, recordMap: ExtendedRecordMap) {
-  if (block.properties?.title) {
-    return getTextContent(block.properties.title)
+  const properties = block.properties as
+    | Record<string, Decoration[]>
+    | undefined
+
+  if (properties?.title) {
+    return getTextContent(properties.title)
   }
 
   if (

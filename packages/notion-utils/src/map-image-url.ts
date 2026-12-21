@@ -398,7 +398,8 @@ export const getSignedFileUrl = (
   const primaryUrl =
     block.type === 'page'
       ? block.format?.page_cover
-      : block.properties?.source?.[0]?.[0]
+      : (block.properties as { source?: [string][] } | undefined)
+          ?.source?.[0]?.[0]
 
   if (url === primaryUrl) {
     return signedUrls?.[block.id] ?? url

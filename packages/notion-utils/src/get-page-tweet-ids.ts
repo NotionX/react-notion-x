@@ -17,8 +17,10 @@ export const getPageTweetIds = (
         const parts = u.pathname.split('/')
         return parts.at(-1)
       } catch {
-        return
+        return undefined
       }
     })
-    .filter(Boolean)
+    .filter(
+      (value): value is string => typeof value === 'string' && value.length > 0
+    )
 }

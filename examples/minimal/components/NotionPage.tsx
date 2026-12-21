@@ -17,8 +17,13 @@ export function NotionPage({
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const keys = Object.keys(recordMap?.block || {})
-      const block = recordMap?.block?.[keys[0]!]?.value
-      const g = window as any
+      const block: unknown = recordMap?.block?.[keys[0]!]?.value
+
+      const g = window as Window & {
+        recordMap?: ExtendedRecordMap
+        block?: unknown
+      }
+
       g.recordMap = recordMap
       g.block = block
     }
@@ -28,7 +33,7 @@ export function NotionPage({
     return (
       <div style={{ padding: '20px' }}>
         <p>
-          Hey 👋 I've disabled the public demo for subpages for{' '}
+          Hey 👋 I&apos;ve disabled the public demo for subpages for{' '}
           <a
             href='https://github.com/NotionX/react-notion-x'
             target='_blank'

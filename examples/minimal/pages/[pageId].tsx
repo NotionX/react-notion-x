@@ -1,15 +1,18 @@
+import type { GetStaticPropsContext } from 'next'
 import type { ExtendedRecordMap } from 'notion-types'
 
 import { NotionPage } from '../components/NotionPage'
 import { isDev, rootNotionPageId } from '../lib/config'
 import notion from '../lib/notion'
 
-export const getStaticProps = async (context: any) => {
+export const getStaticProps = async (
+  context: GetStaticPropsContext<{ pageId: string }>
+) => {
   if (!isDev) {
     return { props: {}, revalidate: false }
   }
 
-  const pageId = (context.params.pageId as string) || rootNotionPageId
+  const pageId = context.params?.pageId || rootNotionPageId
   const recordMap = await notion.getPage(pageId)
 
   return {
