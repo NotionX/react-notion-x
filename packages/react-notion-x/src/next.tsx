@@ -1,7 +1,34 @@
 import React from 'react'
 import isEqual from 'react-fast-compare'
 
-export const wrapNextImage = (NextImage: any): React.FC<any> => {
+interface NextImageBridgeProps extends Omit<
+  React.ComponentPropsWithoutRef<'img'>,
+  'src'
+> {
+  src?: unknown
+  width?: number | string
+  height?: number | string
+  fill?: boolean
+  preload?: boolean
+  priority?: boolean
+  [key: string]: unknown
+}
+
+interface NextLinkBridgeProps extends Omit<
+  React.ComponentPropsWithoutRef<'a'>,
+  'href'
+> {
+  href?: unknown
+  as?: unknown
+  passHref?: boolean
+  prefetch?: boolean | null
+  replace?: boolean
+  scroll?: boolean
+  shallow?: boolean
+  locale?: string | false
+}
+
+export const wrapNextImage = (NextImage: React.ElementType) => {
   return React.memo(function ReactNotionXNextImage({
     src,
     alt = '',
@@ -17,7 +44,7 @@ export const wrapNextImage = (NextImage: any): React.FC<any> => {
     loading,
 
     ...rest
-  }) {
+  }: NextImageBridgeProps) {
     const hasIntrinsicSize =
       typeof width === 'number' &&
       width > 0 &&
@@ -43,7 +70,7 @@ export const wrapNextImage = (NextImage: any): React.FC<any> => {
   }, isEqual)
 }
 
-export function wrapNextLink(NextLink: any) {
+export function wrapNextLink(NextLink: React.ElementType) {
   return ({
     href,
     as,
@@ -53,8 +80,9 @@ export function wrapNextLink(NextLink: any) {
     scroll,
     shallow,
     locale,
+    children,
     ...linkProps
-  }: any) => {
+  }: NextLinkBridgeProps) => {
     return (
       <NextLink
         href={href}
@@ -67,7 +95,7 @@ export function wrapNextLink(NextLink: any) {
         locale={locale}
         legacyBehavior
       >
-        <a {...linkProps} />
+        <a {...linkProps}>{children}</a>
       </NextLink>
     )
   }

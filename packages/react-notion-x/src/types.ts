@@ -1,5 +1,7 @@
 import type * as types from 'notion-types'
 
+import type { IPropertyProps } from './third-party/property'
+
 export type MapPageUrlFn = (
   pageId: string,
   recordMap?: types.ExtendedRecordMap
@@ -14,22 +16,32 @@ export type SearchNotionFn = (
   params: types.SearchParams
 ) => Promise<types.SearchResults>
 
-export type ComponentOverrideFn = (
-  props: any,
-  defaultValueFn: () => React.ReactNode
-) => any
+export interface PropertyOverrideProps extends IPropertyProps {
+  key?: number
+  value?: string
+  option?: types.SelectOption
+  color?: string
+}
+
+// Custom renderers may declare a more specific prop shape for a single kind
+// of property, so retain bivariant JSX-style callback compatibility.
+export type ComponentOverrideFn = {
+  bivarianceHack(
+    props: PropertyOverrideProps,
+    defaultValueFn: () => React.ReactNode
+  ): React.ReactNode
+}['bivarianceHack']
 
 export interface NotionComponents {
-  // TODO: better typing for arbitrary react components
-  Image: any
-  Link: any
-  PageLink: any
+  Image: React.ElementType | null
+  Link: React.ElementType
+  PageLink: React.ElementType
   Checkbox: React.FC<{ isChecked: boolean; blockId?: string }>
 
   // blocks
-  Code: any
-  Equation: any
-  Callout?: any
+  Code: React.ElementType
+  Equation: React.ElementType
+  Callout?: React.ElementType
   Button?: React.ComponentType<{
     blockId: string
     block: types.ButtonBlock
@@ -37,8 +49,8 @@ export interface NotionComponents {
   }>
 
   // collection
-  Collection: any
-  Property?: any
+  Collection: React.ElementType
+  Property?: React.ElementType
 
   propertyTextValue: ComponentOverrideFn
   propertySelectValue: ComponentOverrideFn
@@ -58,17 +70,17 @@ export interface NotionComponents {
   propertyAutoIncrementIdValue: ComponentOverrideFn
 
   // assets
-  Pdf: any
-  Tweet: any
-  Modal: any
-  Embed: any
+  Pdf: React.ElementType
+  Tweet: React.ElementType
+  Modal: React.ElementType
+  Embed: React.ElementType
 
   // page navigation
-  Header: any
+  Header: React.ElementType
 
   // optional next.js-specific overrides
-  nextImage?: any
-  nextLink?: any
+  nextImage?: React.ElementType
+  nextLink?: React.ElementType
 }
 
 export interface CollectionViewProps {
@@ -95,10 +107,10 @@ export interface CollectionCardProps {
 export interface CollectionGroupProps {
   collection: types.Collection
   collectionViewComponent: React.ElementType
-  collectionGroup: any
+  collectionGroup?: { blockIds?: string[]; total: number }
   hidden: boolean
-  schema: any
-  value: any
-  summaryProps: any
-  detailsProps: any
+  schema?: types.CollectionPropertySchema
+  value: unknown
+  summaryProps?: React.ComponentPropsWithoutRef<'summary'>
+  detailsProps?: React.ComponentPropsWithoutRef<'details'>
 }
