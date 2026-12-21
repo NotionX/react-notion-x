@@ -24,6 +24,7 @@ export interface BaseCollectionView {
   id: ID
   type: CollectionViewType
   name: string
+  // eslint-disable-next-line typescript/no-explicit-any -- Calendar and reducer formats are opaque in the public v8 contract.
   format: any
 
   version: number
@@ -31,10 +32,12 @@ export interface BaseCollectionView {
   parent_id: ID
   parent_table: string
 
+  // eslint-disable-next-line typescript/no-explicit-any -- Legacy Notion query shapes are intentionally opaque in the public v8 contract.
   query?: any
 
   query2: {
     // TODO
+    // eslint-disable-next-line typescript/no-explicit-any -- Public callers may depend on unmodeled filter payloads; narrowing needs an API review.
     filter?: any
     aggregations?: object[]
     group_by: PropertyID

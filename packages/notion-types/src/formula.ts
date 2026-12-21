@@ -116,7 +116,8 @@ export interface BaseFormula {
 
 export interface ConstantFormula extends BaseFormula {
   type: 'constant'
-  value: any // TODO
+  // eslint-disable-next-line typescript/no-explicit-any -- Notion formula constant payloads are opaque in the public v8 contract.
+  value: any
   value_type: FormulaValueType
 }
 

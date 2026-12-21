@@ -75,6 +75,7 @@ export interface ExtendedRecordMap extends RecordMap {
 export interface PageChunk {
   recordMap: RecordMap
   cursor: {
+    // eslint-disable-next-line typescript/no-explicit-any -- Cursor entries are opaque API tokens; retain the public v8 caller contract.
     stack: any[]
   }
 }
@@ -120,6 +121,7 @@ export interface CollectionQueryResult {
 
 export interface AggregationResult {
   type: PropertyType
+  // eslint-disable-next-line typescript/no-explicit-any -- Aggregation values vary by property; retain the public v8 caller contract.
   value: any
 }
 
