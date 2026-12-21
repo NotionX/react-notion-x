@@ -1,4 +1,10 @@
-import type { Decoration, FormattedDate, RecordMap } from 'notion-types'
+import type {
+  Decoration,
+  FormattedDate,
+  PropertyMap,
+  RecordMap,
+  User
+} from 'notion-types'
 import { formatDate, getBlockValue, getTextContent } from 'notion-utils'
 
 export function decorationsToMarkdown(
@@ -38,8 +44,10 @@ export function decorationsToMarkdown(
             const pageId = formatValue as string
             const pageBlock = getBlockValue(recordMap.block[pageId])
 
-            const pageTitle = (pageBlock as any)?.properties?.title
-              ? getTextContent((pageBlock as any).properties.title)
+            const properties = pageBlock?.properties as PropertyMap | undefined
+
+            const pageTitle = properties?.title
+              ? getTextContent(properties.title)
               : pageId
 
             return `[${pageTitle}](/${pageId})`
@@ -49,8 +57,12 @@ export function decorationsToMarkdown(
             const [_, linkId] = formatValue as [string, string]
             const targetBlock = getBlockValue(recordMap.block[linkId])
 
-            const title = (targetBlock as any)?.properties?.title
-              ? getTextContent((targetBlock as any).properties.title)
+            const properties = targetBlock?.properties as
+              | PropertyMap
+              | undefined
+
+            const title = properties?.title
+              ? getTextContent(properties.title)
               : linkId
 
             return `[${title}](/${linkId})`
@@ -75,7 +87,9 @@ export function decorationsToMarkdown(
             const userRaw = recordMap.notion_user?.[userId]
 
             if (userRaw) {
-              const user = getBlockValue(userRaw as any) as any
+              const user = getBlockValue(userRaw) as
+                | (User & { name?: string; full_name?: string })
+                | undefined
 
               if (user) {
                 const name = [user.given_name, user.family_name]
@@ -109,10 +123,14 @@ export function decorationsToMarkdown(
               return ''
             }
 
-            const { original_url, attributes } = eoi.format || {}
+            const { original_url, attributes } = (eoi.format ?? {}) as {
+              original_url?: string
+              attributes?: { id: string; values: string[] }[]
+            }
+
             if (!original_url || !attributes) return ''
 
-            const title = attributes.find((attr: any) => attr.id === 'title')
+            const title = attributes.find((attr) => attr.id === 'title')
               ?.values[0]
 
             if (!title) return ''

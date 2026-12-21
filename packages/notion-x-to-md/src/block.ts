@@ -2,7 +2,7 @@ import type {
   Block,
   Decoration,
   ExtendedRecordMap,
-  TableRowBlock
+  PropertyMap
 } from 'notion-types'
 import {
   defaultMapImageUrl,
@@ -33,6 +33,7 @@ export async function renderBlock(
   if (!block) return ''
 
   const { type } = block
+  const properties = getMarkdownProperties(block)
 
   switch (type) {
     case 'page':
@@ -90,7 +91,11 @@ export async function renderBlock(
 
     case 'numbered_list': {
       const listNestingLevel = getListNestingLevel(block.id, recordMap.block)
-      const listNumber = getListNumber(block.id, recordMap.block)
+
+      const listNumber = getListNumber(block.id, recordMap.block) as
+        | number
+        | undefined
+
       const indent = '   '.repeat(listNestingLevel)
       const content = `${indent}${listNumber}. ${getTitle(block, recordMap)}`
 
@@ -103,7 +108,7 @@ export async function renderBlock(
     }
 
     case 'to_do': {
-      const checked = (block as any).properties?.checked?.[0]?.[0] === 'Yes'
+      const checked = properties?.checked?.[0]?.[0] === 'Yes'
       const checkbox = checked ? '- [x]' : '- [ ]'
       return `${checkbox} ${getTitle(block, recordMap)}`
     }
@@ -137,7 +142,7 @@ export async function renderBlock(
     }
 
     case 'code': {
-      const lang = getTextContent((block as any).properties?.language) || ''
+      const lang = getTextContent(properties?.language) || ''
       const code = getTitle(block, recordMap)
       return `\`\`\`${lang}\n${code}\n\`\`\``
     }
@@ -146,10 +151,10 @@ export async function renderBlock(
       return '\n---\n'
 
     case 'image': {
-      const source = (block as any).properties?.source?.[0]?.[0]
+      const source = properties?.source?.[0]?.[0]
 
-      const caption = (block as any).properties?.caption
-        ? getTextContent((block as any).properties.caption)
+      const caption = properties?.caption
+        ? getTextContent(properties.caption)
         : ''
 
       const url = defaultMapImageUrl(source, block) || source || ''
@@ -157,29 +162,29 @@ export async function renderBlock(
     }
 
     case 'video': {
-      const source = (block as any).properties?.source?.[0]?.[0] || ''
+      const source = properties?.source?.[0]?.[0] || ''
       return `[Video](${source})`
     }
 
     case 'audio': {
-      const source = (block as any).properties?.source?.[0]?.[0] || ''
+      const source = properties?.source?.[0]?.[0] || ''
       return `[Audio](${source})`
     }
 
     case 'file': {
-      const title = getTextContent((block as any).properties?.title)
-      const source = (block as any).properties?.source?.[0]?.[0] || ''
+      const title = getTextContent(properties?.title)
+      const source = properties?.source?.[0]?.[0] || ''
       return `[${title || source}](${source})`
     }
 
     case 'pdf': {
-      const source = (block as any).properties?.source?.[0]?.[0] || ''
+      const source = properties?.source?.[0]?.[0] || ''
       return `[PDF](${source})`
     }
 
     case 'embed': {
-      const source = (block as any).properties?.source?.[0]?.[0] || ''
-      const caption = (block as any).properties?.caption
+      const source = properties?.source?.[0]?.[0] || ''
+      const caption = properties?.caption
       const title = caption ? getTextContent(caption) : source
       return `[${title}](${source})`
     }
@@ -201,19 +206,19 @@ export async function renderBlock(
     }
 
     case 'gist': {
-      const source = (block as any).properties?.source?.[0]?.[0] || ''
+      const source = properties?.source?.[0]?.[0] || ''
       return `[GitHub Gist](${source})`
     }
 
     case 'bookmark': {
-      const url = getTextContent((block as any).properties?.link)
-      const title = getTextContent((block as any).properties?.title) || url
+      const url = getTextContent(properties?.link)
+      const title = getTextContent(properties?.title) || url
       return `[${title}](${url})\n`
     }
 
     case 'button': {
-      const url = getTextContent((block as any).properties?.link)
-      const title = getTextContent((block as any).properties?.title) || url
+      const url = getTextContent(properties?.link)
+      const title = getTextContent(properties?.title) || url
       return `_${title}_\n`
     }
 
@@ -223,13 +228,10 @@ export async function renderBlock(
     }
 
     case 'table': {
-      const tableBlock = block as any
-
-      const columnOrder: string[] =
-        tableBlock.format?.table_block_column_order ?? []
+      const columnOrder: string[] = block.format?.table_block_column_order ?? []
 
       const hasColumnHeader: boolean =
-        tableBlock.format?.table_block_column_header ?? false
+        block.format?.table_block_column_header ?? false
 
       const rowIds: string[] = block.content ?? []
 
@@ -239,11 +241,11 @@ export async function renderBlock(
         .map((rowId) => {
           const rowRaw = recordMap.block[rowId]
           if (!rowRaw) return null
-          const rowBlock = getBlockValue(rowRaw) as TableRowBlock | undefined
+          const rowBlock = getBlockValue(rowRaw)
           if (!rowBlock) return null
 
           return columnOrder.map((colId) => {
-            const cellDecs = (rowBlock as any).properties?.[colId] ?? []
+            const cellDecs = getMarkdownProperties(rowBlock)?.[colId] ?? []
             return decorationsToMarkdown(cellDecs, recordMap)
           })
         })
@@ -300,8 +302,8 @@ export async function renderBlock(
       if (!targetId) return ''
       const targetBlock = getBlockValue(recordMap.block[targetId])
 
-      const title = targetBlock?.properties?.title
-        ? getTextContent(targetBlock.properties.title)
+      const title = getMarkdownProperties(targetBlock)?.title
+        ? getTextContent(getMarkdownProperties(targetBlock)?.title)
         : targetId
 
       const pageTitle = [getIcon(block, recordMap), title]
@@ -319,7 +321,7 @@ export async function renderBlock(
       const collection = getBlockValue(recordMap.collection?.[collectionId])
       if (!collection) return ''
 
-      const viewId = (block as any).view_ids?.[0]
+      const viewId = block.view_ids?.[0]
       if (!viewId) return ''
 
       const collectionView = getBlockValue(recordMap.collection_view?.[viewId])
@@ -338,9 +340,13 @@ export async function renderBlock(
 
       let properties: Array<{ property: string }>
 
-      if (collectionView?.format?.table_properties) {
-        properties = (collectionView.format.table_properties as any[]).filter(
-          (p: any) => p.visible && collection.schema[p.property]
+      const format = collectionView?.format as
+        | { table_properties?: { visible: boolean; property: string }[] }
+        | undefined
+
+      if (format?.table_properties) {
+        properties = format.table_properties.filter(
+          (p) => p.visible && collection.schema[p.property]
         )
       } else {
         properties = [{ property: 'title' }].concat(
@@ -370,7 +376,7 @@ export async function renderBlock(
             if (!schema) return ''
 
             const cellDecs: Decoration[] =
-              (rowBlock as any).properties?.[p.property] ?? []
+              getMarkdownProperties(rowBlock)?.[p.property] ?? []
 
             return renderCollectionProperty(
               schema,
@@ -426,7 +432,10 @@ async function renderBlockChildren(
 }
 
 function getTitle(block: Block, recordMap: ExtendedRecordMap): string {
-  return decorationsToMarkdown(block.properties?.title ?? [], recordMap)
+  return decorationsToMarkdown(
+    getMarkdownProperties(block)?.title ?? [],
+    recordMap
+  )
 }
 
 function prefixLines(text: string, prefix: string): string {
@@ -434,4 +443,10 @@ function prefixLines(text: string, prefix: string): string {
     .split('\n')
     .map((line) => `${prefix}${line}`)
     .join('\n')
+}
+
+// The Notion payload uses decoration arrays for these markdown properties,
+// including legacy media and button fields absent from older public types.
+function getMarkdownProperties(block: Block | undefined) {
+  return block?.properties as PropertyMap | undefined
 }
