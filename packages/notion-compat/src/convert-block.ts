@@ -5,6 +5,30 @@ import { convertColor } from './convert-color'
 import { convertRichText } from './convert-rich-text'
 import { convertTime } from './convert-time'
 
+interface CompatBlock extends Partial<
+  Omit<notion.BaseBlock, 'type' | 'properties' | 'format'>
+> {
+  type?: string
+  properties?: {
+    [key: string]: unknown
+    source?: [[string | undefined]]
+  }
+  format?: Record<string, unknown>
+}
+
+type KnownFile =
+  | { type: 'external'; external: { url: string } }
+  | { type: 'file'; file: { url: string } }
+
+interface CommonBlockDetails {
+  rich_text?: types.RichText
+  color?: string
+  icon?: KnownFile | { type: 'emoji'; emoji: string }
+  type?: 'external' | 'file'
+  external?: { url: string }
+  file?: { url: string }
+}
+
 export function convertBlock({
   block: partialBlock,
   children = [],
@@ -18,7 +42,7 @@ export function convertBlock({
   blockMap?: types.BlockMap
   parentMap?: types.ParentMap
 }): notion.Block {
-  const compatBlock: Partial<notion.BaseBlock> = {
+  const compatBlock: CompatBlock = {
     id: partialBlock.id
   }
 
@@ -34,7 +58,7 @@ export function convertBlock({
 
   compatBlock.properties = {}
   compatBlock.format = {}
-  compatBlock.type = block.type as any // TODO
+  compatBlock.type = block.type
   compatBlock.created_time = convertTime(block.created_time)
   compatBlock.last_edited_time = convertTime(block.last_edited_time)
 
@@ -77,7 +101,9 @@ export function convertBlock({
     }
   }
 
-  const blockDetails: any = block[block.type as keyof types.Block]
+  const blockDetails = (
+    block as unknown as Record<string, CommonBlockDetails | undefined>
+  )[block.type]
 
   if (blockDetails) {
     if (blockDetails.rich_text) {
@@ -107,14 +133,19 @@ export function convertBlock({
     if (blockDetails.type) {
       switch (blockDetails.type) {
         case 'external':
-          compatBlock.properties.source = [[blockDetails.external.url]]
+          compatBlock.properties.source = [[blockDetails.external?.url]]
           break
 
         case 'file':
-          compatBlock.properties.source = [[blockDetails.file.url]]
+          compatBlock.properties.source = [[blockDetails.file?.url]]
           break
       }
     }
+  }
+
+  if (compatBlock.type === 'heading_4') {
+    compatBlock.type = 'header_4'
+    return compatBlock as notion.Block
   }
 
   switch (block.type) {
@@ -137,10 +168,6 @@ export function convertBlock({
 
     case 'heading_3':
       compatBlock.type = 'sub_sub_header'
-      break
-
-    case 'heading_4' as any:
-      compatBlock.type = 'header_4'
       break
 
     case 'bulleted_list_item':
@@ -233,6 +260,9 @@ export function convertBlock({
           }
 
           break
+
+        case 'comment_id':
+          break
       }
 
       break
@@ -244,11 +274,17 @@ export function convertBlock({
         const page = pageMap[block.id] as types.Page
 
         if (page) {
-          if (page.properties.title) {
-            compatBlock.properties.title = convertRichText(
-              (page.properties.title as any).rich_text ||
-                (page.properties.title as any).title
-            )
+          const title = page.properties.title
+
+          const richText =
+            title && 'rich_text' in title ? title.rich_text : undefined
+
+          const titleText = title && 'title' in title ? title.title : undefined
+
+          const decoration = richText || titleText
+
+          if (decoration) {
+            compatBlock.properties.title = convertRichText(decoration)
           }
 
           if (page.cover) {
@@ -279,6 +315,9 @@ export function convertBlock({
               case 'file':
                 compatBlock.format.page_icon = page.icon.file.url
                 break
+
+              case 'custom_emoji':
+                break
             }
           }
 
@@ -294,6 +333,9 @@ export function convertBlock({
 
               case 'page_id':
                 compatBlock.parent_table = 'block'
+                break
+
+              case 'block_id':
                 break
             }
           }
@@ -339,15 +381,17 @@ export function convertBlock({
       break
 
     case 'table':
-      if (blockDetails.table_width && blockDetails.table_width > 0) {
+      if (block.table.table_width && block.table.table_width > 0) {
         // There is no API to get the column ID. Used the index instead.
-        compatBlock.format.table_block_column_order = Array.from(
-          { length: blockDetails.table_width },
+        const columnOrder = Array.from(
+          { length: block.table.table_width },
           (_, i) => '' + i
         )
 
-        compatBlock.format.table_block_column_format =
-          compatBlock.format.table_block_column_order.map((order: any) => {
+        compatBlock.format.table_block_column_order = columnOrder
+
+        compatBlock.format.table_block_column_format = columnOrder.map(
+          (order) => {
             return {
               [order]: {
                 // TODO: The SimpleTable column has no width and color. API is not supported.
@@ -355,16 +399,17 @@ export function convertBlock({
                 // color:
               }
             }
-          })
+          }
+        )
       }
 
-      if (blockDetails.has_column_header) {
+      if (block.table.has_column_header) {
         compatBlock.format.table_block_column_header =
-          blockDetails.has_column_header
+          block.table.has_column_header
       }
 
-      if (blockDetails.has_row_header) {
-        compatBlock.format.table_block_row_header = blockDetails.has_row_header
+      if (block.table.has_row_header) {
+        compatBlock.format.table_block_row_header = block.table.has_row_header
       }
 
       break
@@ -494,7 +539,13 @@ export function convertBlock({
       // TODO : Add image format
       if (block.image) {
         compatBlock.properties.source = [
-          [(block.image as any).file?.url || (block.image as any).external?.url]
+          [
+            block.image.type === 'file'
+              ? block.image.file.url
+              : 'external' in block.image
+                ? block.image.external.url
+                : undefined
+          ]
         ]
 
         if (block.image.caption) {
