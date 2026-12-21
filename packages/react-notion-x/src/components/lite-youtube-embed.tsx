@@ -135,7 +135,6 @@ export function LiteYouTubeEmbed({
       )}
 
       <div
-        onClick={onLoadIframe}
         onPointerOver={warmConnections}
         className={cs(
           'notion-yt-lite',
@@ -167,7 +166,23 @@ export function LiteYouTubeEmbed({
           />
         </picture>
 
-        <div className='notion-yt-playbtn' />
+        {!iframeInitialized && (
+          <button
+            type='button'
+            aria-label={iframeTitle || 'Play video'}
+            onClick={onLoadIframe}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              border: 0,
+              background: 'transparent',
+              cursor: 'pointer'
+            }}
+          >
+            <span className='notion-yt-playbtn' />
+          </button>
+        )}
 
         {iframeInitialized && (
           <iframe

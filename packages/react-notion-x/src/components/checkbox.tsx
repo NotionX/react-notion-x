@@ -6,7 +6,7 @@ export function Checkbox({
   isChecked: boolean
   blockId?: string
 }) {
-  let content = null
+  let content: React.ReactNode
 
   if (isChecked) {
     content = (

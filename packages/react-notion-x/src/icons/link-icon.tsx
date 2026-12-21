@@ -1,6 +1,6 @@
 import React from 'react'
 
-export function LinkIcon(props: any) {
+export function LinkIcon(props: React.SVGProps<SVGSVGElement>) {
   const { className, ...rest } = props
 
   return (

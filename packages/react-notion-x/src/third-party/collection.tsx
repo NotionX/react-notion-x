@@ -149,7 +149,7 @@ function CollectionViewBlock({
     const width = windowWidth
     // TODO: customize for mobile?
     const maxNotionBodyWidth = 708
-    let notionBodyWidth = maxNotionBodyWidth
+    let notionBodyWidth: number
 
     if (parentPage?.format?.page_full_width) {
       notionBodyWidth = Math.trunc(width - 2 * Math.min(96, width * 0.08))
@@ -192,9 +192,17 @@ function CollectionViewBlock({
 
   const title = getTextContent(collection.name).trim()
 
+  const inlineFormat = block.format as
+    | { hide_inline_collection_name?: boolean }
+    | undefined
+
+  const viewFormat = collectionView.format as
+    | { hide_linked_collection_name?: boolean }
+    | undefined
+
   const showTitle =
-    (block.format as any)?.hide_inline_collection_name !== true &&
-    collectionView.format?.hide_linked_collection_name !== true &&
+    inlineFormat?.hide_inline_collection_name !== true &&
+    viewFormat?.hide_linked_collection_name !== true &&
     title
 
   if (collection.icon) {
@@ -260,6 +268,7 @@ function CollectionViewTabs({
     <div className='notion-collection-view-tabs-row'>
       {viewIds.map((viewId) => (
         <button
+          type='button'
           onClick={() => onChangeView(viewId)}
           key={viewId}
           className={cs(

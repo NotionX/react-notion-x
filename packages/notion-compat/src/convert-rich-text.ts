@@ -36,14 +36,8 @@ export function convertRichTextItem(
     subdecorations.push(['h', convertColor(richTextItem.annotations.color)])
   }
 
-  const details = richTextItem[
-    richTextItem.type as keyof types.RichTextItem
-  ] as any
-
-  if (details && typeof details === 'object') {
-    if (details.link?.url) {
-      subdecorations.push(['a', details.link.url])
-    }
+  if (richTextItem.type === 'text' && richTextItem.text.link?.url) {
+    subdecorations.push(['a', richTextItem.text.link.url])
   }
 
   switch (richTextItem.type) {

@@ -37,7 +37,8 @@ export function PageAside({
           if (!section || !(section instanceof Element)) continue
 
           if (!currentSectionId) {
-            currentSectionId = (section as any).dataset.id
+            currentSectionId =
+              (section as HTMLElement).dataset.id ?? currentSectionId
           }
 
           const bbox = section.getBoundingClientRect()
@@ -46,7 +47,8 @@ export function PageAside({
 
           // GetBoundingClientRect returns values relative to the viewport
           if (bbox.top - offset < 0) {
-            currentSectionId = (section as any).dataset.id
+            currentSectionId =
+              (section as HTMLElement).dataset.id ?? currentSectionId
 
             prevBBox = bbox
             continue

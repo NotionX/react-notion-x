@@ -8,6 +8,6 @@ export function GracefulImage(props: ImgProps) {
     return <Img {...props} />
   } else {
     // @ts-expect-error (must use the appropriate subset of props for <img> if using SSR)
-    return <img {...props} />
+    return <img alt={props.alt ?? ''} {...props} />
   }
 }

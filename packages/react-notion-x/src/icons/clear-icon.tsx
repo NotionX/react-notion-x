@@ -2,7 +2,7 @@ import React from 'react'
 
 import { cs } from '../utils'
 
-export function ClearIcon(props: any) {
+export function ClearIcon(props: React.SVGProps<SVGSVGElement>) {
   const { className, ...rest } = props
 
   return (

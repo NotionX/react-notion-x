@@ -2,7 +2,7 @@ import React from 'react'
 
 import { cs } from '../utils'
 
-export function LoadingIcon(props: any) {
+export function LoadingIcon(props: React.SVGProps<SVGSVGElement>) {
   const { className, ...rest } = props
 
   return (

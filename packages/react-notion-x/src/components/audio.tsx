@@ -25,6 +25,8 @@ export function Audio({
 
   return (
     <div className={cs('notion-audio', className)}>
+      {/* Notion audio blocks do not expose timed caption tracks. */}
+      {/* oxlint-disable-next-line jsx-a11y/media-has-caption */}
       <audio controls preload='none' src={source} />
     </div>
   )
