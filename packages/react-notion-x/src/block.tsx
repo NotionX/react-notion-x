@@ -138,7 +138,13 @@ export function Block(props: BlockProps) {
                   )?.name
                 }
 
-          const coverPosition = (1 - (page_cover_position || 0.5)) * 100
+          // Notion keeps `page_cover_position` after a cover is removed, so it
+          // only applies if the page still has its own cover.
+          const pageCoverPosition = block.format?.page_cover
+            ? page_cover_position
+            : defaultPageCoverPosition
+
+          const coverPosition = (1 - (pageCoverPosition || 0.5)) * 100
           const pageCoverObjectPosition = `center ${coverPosition}%`
           let pageCoverStyle = pageCoverStyleCache[pageCoverObjectPosition]
 
