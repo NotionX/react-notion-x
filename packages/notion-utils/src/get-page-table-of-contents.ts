@@ -28,7 +28,8 @@ export const getPageTableOfContents = (
   type MapResult = TableOfContentsEntry | null | MapResult[]
 
   // Maps `content` property to TOC entries.
-  // Pages and transclusion containers (synced blocks) both have the property.
+  // Pages, transclusion containers (synced blocks), columns and callouts all
+  // have the property.
   function mapContentToEntries(content?: string[]): MapResult[] {
     return (content ?? []).map((blockId: string) => {
       const block = getBlockValue(recordMap.block[blockId])
@@ -53,7 +54,8 @@ export const getPageTableOfContents = (
         if (
           type === 'transclusion_container' ||
           type === 'column_list' ||
-          type === 'column'
+          type === 'column' ||
+          type === 'callout'
         ) {
           return mapContentToEntries(block.content)
         }
