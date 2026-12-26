@@ -44,8 +44,21 @@ export const getPageBreadcrumbs = (
       icon
     })
 
-    const parentBlock = getBlockParentPage(block, recordMap)
-    const parentId = parentBlock?.id
+    // A page inside a full-page database belongs to that database's
+    // `collection_view_page`, which getBlockParentPage skips over.
+    const parentCollection =
+      block.parent_table === 'collection'
+        ? getBlockValue(recordMap.collection[block.parent_id])
+        : undefined
+
+    const parentDatabase = parentCollection
+      ? getBlockValue(blockMap[parentCollection.parent_id])
+      : undefined
+
+    const parentId =
+      parentDatabase?.type === 'collection_view_page'
+        ? parentDatabase.id
+        : getBlockParentPage(block, recordMap)?.id
 
     if (!parentId) {
       break
