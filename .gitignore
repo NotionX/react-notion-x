@@ -28,3 +28,4 @@ yarn-error.log*
 .turbo/
 .tsimp/
 .pnpm-store
+.claude/settings.local.json

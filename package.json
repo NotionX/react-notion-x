@@ -25,6 +25,7 @@
   },
   "devDependencies": {
     "@fisch0920/config": "catalog:",
+    "@gglint/cli": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
@@ -49,6 +50,7 @@
     "pre-commit": "npx lint-staged"
   },
   "lint-staged": {
+    "*": "pnpm exec gglint secrets",
     "*.{ts,tsx}": [
       "oxfmt --no-error-on-unmatched-pattern",
       "oxlint --fix"
